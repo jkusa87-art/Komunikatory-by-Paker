@@ -1,6 +1,6 @@
 # Messengers by Paker
 
-All your chats in one window: WhatsApp, Messenger, Google Messages, Telegram, Discord, Instagram, Slack, Microsoft Teams and your own sites. A free program for Windows and Linux, with no Paker account and no server of ours.
+All your chats in one window: WhatsApp, Messenger, Telegram, Discord, Instagram, Slack, Microsoft Teams and your own sites. A free program for Windows and Linux, with no Paker account and no server of ours.
 
 [Polski](README.md) · [Download](https://github.com/jkusa87-art/Komunikatory-by-Paker/releases/latest) · [pakersoft.com](https://pakersoft.com/?app=messengers)
 
@@ -12,6 +12,6 @@ All your chats in one window: WhatsApp, Messenger, Google Messages, Telegram, Di
 - PIN lock, also when idle
 - light and dark look, 14 languages, Ctrl+1–9 and Ctrl+Tab shortcuts
 
-**Good to know:** Signal has no web version, so the program starts the separate Signal app. Google may refuse sign-in inside another app; use a QR code or the messenger's own password. The PIN hides the program but does not encrypt data on disk. The installer is not digitally signed. The program is independent; messenger names belong to their owners.
+**Good to know:** Signal has no web version, so the program starts the separate Signal app. Google Messages opens in a separate Chrome window, because Google does not allow account sign-in inside another app; for the other messengers use a password or QR code instead of the Google button. The PIN hides the program but does not encrypt data on disk. The installer is not digitally signed. The program is independent; messenger names belong to their owners.
 
 License: [GPL v3](LICENSE.txt) · [Privacy](PRIVACY.md) · [Components](NOTICE.md)

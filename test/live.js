@@ -8,7 +8,7 @@ const M = require('../main.js'); const wait = (ms) => new Promise((r) => setTime
 app.whenReady().then(async () => {
   await wait(3000); const js = (c) => M.getWin().webContents.executeJavaScript(c, true); const lines = [];
   for (const k of Object.keys(M.SERVICES).filter((x) => !M.SERVICES[x].app)) {
-    await js(`api.call("add","${k}")`); await wait(+process.env.WAIT || 25000);
+    await js(`api.call("add","${k}")`); await wait(+process.env.WAIT || 25000); if (k === 'discord') await wait(30000);
     const a = M.cfg.accounts.at(-1); const r = M.live.get(a.id); const wc = r.view.webContents;
     const text = await wc.executeJavaScript('document.body.innerText.slice(0,400)').catch((e) => 'BŁĄD ' + e.message);
     lines.push(`## ${k}\nstan: ${r.status}\nadres: ${wc.getURL().split('?')[0]}\ntytuł: ${wc.getTitle()}\ntekst: ${text.replace(/\s+/g, ' ')}\n`);

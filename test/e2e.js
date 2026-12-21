@@ -20,7 +20,7 @@ app.whenReady().then(async () => {
     await js('document.querySelector("#add").click()'); await wait(300); shot('2-dodaj');
     ok('lista komunikatorów', (await js('document.querySelectorAll(".svc").length')) === 9);
     await js('document.querySelector(".svc").click()'); await wait(1200);
-    await js('api.call("count",3)'); await js('api.call("add","messenger")'); await wait(500); await js('api.call("add","gmessages")'); await wait(1500);
+    await js('api.call("count",3)'); await js('api.call("add","messenger")'); await wait(500); await js('api.call("add","telegram")'); await wait(1500);
     let s = await st(); ok('3 konta w 3 panelach', s.panes.filter(Boolean).length === 3, JSON.stringify(s.panes));
     ok('liczniki', s.accounts.map((a) => a.unread).join() === '3,12,0', JSON.stringify(s.accounts)); ok('gotowe', s.accounts.every((a) => a.status === 'ready'), JSON.stringify(s.accounts)); shot('3-trzy');
     const [wa, fb, gm] = s.accounts.map((a) => a.id); const wc = (id) => M.live.get(id).view.webContents; const vis = (id) => M.live.get(id).view.getVisible();
