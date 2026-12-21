@@ -8,8 +8,14 @@ const SERVICES = require('./src/services');
 const L = require('./src/logic');
 const I18N = require('./src/i18n');
 
-app.setAppUserModelId('pl.paker.komunikatory');
-if (!app.requestSingleInstanceLock()) app.exit(0);
+const AUMID = 'pl.paker.komunikatory';
+if (app.isPackaged) app.setAppUserModelId(AUMID);
+// Instalator prosi o dopisanie identyfikatora do skrótu: bez niego Windows nie pokazuje powiadomień ani właściwej ikony.
+const lnk = (process.argv.find((a) => a.startsWith('--skrot=')) || '').slice(8);
+if (lnk) {
+  setTimeout(() => app.exit(3), 20000);
+  app.whenReady().then(() => app.exit(process.platform === 'win32' && shell.writeShortcutLink(lnk, 'update', { ...shell.readShortcutLink(lnk), appUserModelId: AUMID }) ? 0 : 2)).catch(() => app.exit(2));
+} else if (!app.requestSingleInstanceLock()) app.exit(0);
 
 // Strony dostają zwykły identyfikator Chromium, bo część z nich odrzuca nieznane programy jako „stary Chrome”.
 const OWN_UA = app.userAgentFallback;
@@ -45,7 +51,7 @@ function publicState() {
     lang: lang(), langSet: cfg.lang, version: app.getVersion(), locked, hasPin: !!cfg.pin, until: cfg.until,
     // Zablokowany ekran nie zdradza nazw kont ani liczników.
     accounts: locked ? [] : cfg.accounts.map((a) => { const r = live.get(a.id); return { id: a.id, service: a.service, color: svc(a).color, letter: svc(a).letter, name: a.name, zoom: a.zoom || 1, unread: r ? r.unread : 0, status: r ? r.status : 'asleep' }; }),
-    services: Object.fromEntries(Object.entries(SERVICES).map(([k, s]) => [k, { name: svcName(s), hint: s.app ? 'signal' : s.hint || 'qr', color: s.color, letter: s.letter, app: !!s.app }])),
+    services: Object.fromEntries(Object.entries(SERVICES).map(([k, s]) => [k, { name: svcName(s), hint: s.hint || 'qr', color: s.color, letter: s.letter, app: !!s.app }])),
     count: cfg.count, panes: locked ? [] : cfg.panes, active: cfg.active, split: cfg.split,
     theme: cfg.theme, priv: cfg.priv, quiet: cfg.quiet, from: cfg.from, to: cfg.to, autostart: cfg.autostart, windows: process.platform === 'win32', dnd: cfg.dnd, tray: cfg.tray, sleep: cfg.sleep, lockIdle: cfg.lockIdle,
   };
@@ -204,6 +210,7 @@ function chromePath() {
   const tail = 'Google\\Chrome\\Application\\chrome.exe';
   return [process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean).map((d) => path.join(d, tail)).find((f) => fs.existsSync(f));
 }
+const browserApp = () => (process.platform === 'win32' ? chromePath() : ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find((f) => fs.existsSync(f)));
 function launch(exe, args) {
   const p = spawn(exe, args, { detached: true, stdio: 'ignore' });
   p.on('error', () => notice(T('noStart')));
@@ -266,7 +273,11 @@ const handlers = {
   split: (v) => { cfg.split = Math.min(0.75, Math.max(0.25, Number(v) || 0.5)); save(); push(); },
   reload: (id) => { const r = live.get(id); if (!r) return wake(id); r.status = 'loading'; r.view.webContents.loadURL(svc(acc(id)).url).catch(() => {}); push(); },
   zoom: (id, d) => { const a = acc(id); if (!a) return; a.zoom = Math.min(1.5, Math.max(0.5, Math.round(((a.zoom || 1) + (d > 0 ? 0.1 : -0.1)) * 10) / 10)); const r = live.get(id); if (r) r.view.webContents.setZoomFactor(a.zoom); save(); push(); },
-  chrome: (id) => { const a = acc(id); if (!a) return; const url = svc(a).url; const c = process.platform === 'win32' ? chromePath() : ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find((f) => fs.existsSync(f)); if (c) launch(c, ['--app=' + url]); else openOutside(url); },
+  chrome: (id) => { const a = acc(id); if (!a) return; const url = svc(a).url; const c = browserApp(); if (c) launch(c, ['--app=' + url]); else openOutside(url); },
+  gmessages: () => {
+    const url = SERVICES.gmessages.url; const c = browserApp();
+    if (c) launch(c, ['--app=' + url]); else openOutside(url);
+  },
   signal: () => {
     const exe = process.platform !== 'win32' ? '/usr/bin/signal-desktop' : process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs', 'signal-desktop', 'Signal.exe');
     if (exe && fs.existsSync(exe)) launch(exe, []); else { notice(T('noSignal')); openOutside('https://signal.org/download/'); }
@@ -328,6 +339,7 @@ function createWindow() {
   win.on('closed', () => app.quit());
   for (const a of cfg.accounts) wake(a.id);
 }
+if (!lnk) {
 app.on('second-instance', () => win && reveal());
 app.on('before-quit', () => { quitting = true; });
 app.on('window-all-closed', () => app.quit());
@@ -342,4 +354,5 @@ app.whenReady().then(() => {
     if (cfg.sleep) for (const [id, r] of [...live]) if (r.hiddenSince && Date.now() - r.hiddenSince > cfg.sleep * 60000) { sleep(id); push(); }
   }, 10000);
 });
+}
 module.exports = { SERVICES, live, cfg, getWin: () => win, sleep };

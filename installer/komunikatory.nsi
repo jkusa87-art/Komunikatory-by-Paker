@@ -266,6 +266,10 @@ Section "Program" SecMain
 
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\${EXE}" "" "$INSTDIR\${EXE}"
   CreateShortCut "$SMPROGRAMS\Komunikatory by Paker.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0 SW_SHOWNORMAL "" "$(M_SHORTCUT)"
+  ; identyfikator w skrócie: powiadomienia i ikona na pasku zadań
+  InitPluginsDir
+  nsExec::Exec '"$INSTDIR\${EXE}" "--user-data-dir=$PLUGINSDIR\profil" "--skrot=$SMPROGRAMS\Komunikatory by Paker.lnk"'
+  Pop $0
 
   WriteRegStr HKLM "${UNINSTKEY}" "DisplayName" "${APPNAME}"
   WriteRegStr HKLM "${UNINSTKEY}" "DisplayIcon" "$INSTDIR\${EXE},0"
