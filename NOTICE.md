@@ -1,0 +1,9 @@
+# Składniki / Components
+
+Komunikatory by Paker © 2026 jkusa87-art, GPL v3.
+
+- Electron – MIT, © Electron contributors, © GitHub Inc. (plik `LICENSE` w folderze programu)
+- Chromium i jego składniki – licencje w pliku `LICENSES.chromium.html` w folderze programu
+- Instalator: NSIS – licencja zlib/libpng
+
+Nazwy WhatsApp, Messenger, Instagram, Google, Telegram, Discord, Slack, Microsoft Teams i Signal należą do ich właścicieli. Program nie jest z nimi powiązany.

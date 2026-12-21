@@ -1,0 +1,67 @@
+'use strict';
+// Prawdziwy program na podstawionych stronach (bez internetu i bez prawdziwych kont).
+const { app, shell, dialog } = require('electron'); const fs = require('fs'); const os = require('os'); const path = require('path'); const { execFileSync } = require('child_process');
+app.setPath('userData', fs.mkdtempSync(path.join(os.tmpdir(), 'kom-')));
+app.commandLine.appendSwitch('lang', process.env.L10N || 'pl');
+const outside = []; shell.openExternal = async (u) => { outside.push(u); };
+dialog.showMessageBox = async () => ({ response: 0 });
+let offline = false;
+const page = (h, n) => `<!doctype html><title>(${n}) ${h}</title><body style="margin:0;font:18px sans-serif;background:#eef3f8;padding:30px"><h2>Strona testowa: ${h}</h2><p>Tu w prawdziwym programie są rozmowy.</p><a id=o href="https://example.com/x">link</a> <a id=g href="https://accounts.google.com/x">google</a> <a id=w target=_blank href="https://example.org/y">nowe okno</a></body>`;
+app.on('session-created', (ses) => ses.protocol.handle('https', (r) => { const u = new URL(r.url); if (offline) return Response.error(); if (/pakersoft|github/.test(u.hostname)) return new Response(JSON.stringify({ banners: [] }), { headers: { 'content-type': 'application/json' } }); return new Response(page(u.hostname + u.pathname, { 'web.whatsapp.com': 3, 'www.facebook.com': 12 }[u.hostname] || 0), { headers: { 'content-type': 'text/html;charset=utf-8' } }); }));
+const M = require('../main.js');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let fails = 0; const ok = (n, c, x = '') => { console.log((c ? 'OK   ' : 'BŁĄD ') + n, c ? '' : x); if (!c) fails++; };
+const shot = (n) => { if (process.env.SHOTS && process.platform === 'linux') execFileSync('import', ['-window', 'root', path.join(process.env.SHOTS, n + '.png')]); };
+app.whenReady().then(async () => {
+  try {
+    await wait(2500); const w = M.getWin(); const js = (c) => w.webContents.executeJavaScript(c, true); const st = () => js('api.call("state")');
+    const errs = []; w.webContents.on('console-message', (e) => { if (e.level === 'error') errs.push(e.message); });
+    shot('1-start');
+    await js('document.querySelector("#add").click()'); await wait(300); shot('2-dodaj');
+    ok('lista komunikatorów', (await js('document.querySelectorAll(".svc").length')) === 9);
+    await js('document.querySelector(".svc").click()'); await wait(1200);
+    await js('api.call("count",3)'); await js('api.call("add","messenger")'); await wait(500); await js('api.call("add","gmessages")'); await wait(1500);
+    let s = await st(); ok('3 konta w 3 panelach', s.panes.filter(Boolean).length === 3, JSON.stringify(s.panes));
+    ok('liczniki', s.accounts.map((a) => a.unread).join() === '3,12,0', JSON.stringify(s.accounts)); ok('gotowe', s.accounts.every((a) => a.status === 'ready'), JSON.stringify(s.accounts)); shot('3-trzy');
+    const [wa, fb, gm] = s.accounts.map((a) => a.id); const wc = (id) => M.live.get(id).view.webContents; const vis = (id) => M.live.get(id).view.getVisible();
+    const b = M.live.get(fb).view.getBounds(); const dom = await js('(()=>{const r=document.querySelectorAll(".body")[1].getBoundingClientRect();return [r.x,r.y,r.width].map(Math.round)})()'); ok('okno trafia w panel', Math.abs(b.x - dom[0]) < 2 && Math.abs(b.y - dom[1]) < 2 && Math.abs(b.width - dom[2]) < 2, JSON.stringify([b, dom]));
+    const ua = await wc(wa).executeJavaScript('navigator.userAgent'); ok('identyfikator Chromium', !/electron|komunikator/i.test(ua) && /Chrome\//.test(ua), ua); console.log(ua);
+    ok('strona bez dostępu do programu', await wc(wa).executeJavaScript('typeof api==="undefined"&&typeof require==="undefined"'));
+    await wc(wa).executeJavaScript('document.cookie="a=1;max-age=999";localStorage.x=1');
+    await js('api.call("add","whatsapp")'); await wait(900); s = await st(); const wa2 = s.accounts[3].id;
+    ok('drugie konto osobno', (await wc(wa2).executeJavaScript('localStorage.x+document.cookie')) === 'undefined'); ok('nazwa drugiego konta', s.accounts[3].name === 'WhatsApp 2');
+    await js(`api.call("remove","${wa2}")`); await wait(400); ok('usuwanie konta', (await st()).accounts.length === 3 && !M.live.has(wa2));
+    await js(`api.call("show","${gm}")`); await wait(300);
+    await wc(wa).executeJavaScript('document.querySelector("#o").click()'); await wait(300); await wc(wa).executeJavaScript('document.querySelector("#w").click()', true); await wait(300);
+    ok('obce linki do przeglądarki', outside.join() === 'https://example.com/x,https://example.org/y' && wc(wa).getURL().includes('whatsapp'), outside.join());
+    await wc(gm).executeJavaScript('document.querySelector("#g").click()'); await wait(400); ok('logowanie Google: komunikat', await js('!document.querySelector("#notice").classList.contains("hidden")') && outside.length === 2);
+    ok('powiadomienia dozwolone', (await wc(wa).executeJavaScript('Notification.permission')) === 'granted');
+    await js('api.call("setting","dnd",true)'); await wait(200); ok('cisza blokuje powiadomienia', (await wc(wa).executeJavaScript('Notification.permission')) === 'denied' && wc(wa).isAudioMuted(), await wc(wa).executeJavaScript('Notification.permission')); await js('api.call("setting","dnd",false)');
+    await js('document.querySelector("#settings").click()'); await wait(400); ok('okno ustawień zasłania strony', [wa, fb, gm].every((i) => !vis(i))); shot('4-ustawienia'); await js('closeModal()');
+    ok('PIN za krótki odrzucony', (await js('api.call("setPin","12")')) === 'format'); ok('PIN ustawiony', (await js('api.call("setPin","4321")')) === 'ok');
+    await wait(200); await js('document.querySelector("#lock").click()'); await wait(500); shot('5-blokada'); s = await st();
+    ok('blokada chowa wszystko', s.locked && !s.accounts.length && [wa, fb, gm].every((i) => !vis(i))); await js(`api.call("show","${wa}")`); await wait(100); ok('blokady nie da się obejść', !vis(wa));
+    for (let i = 0; i < 5; i++) await js('api.call("unlock","0000")'); ok('5 błędów = przerwa', (await js('api.call("unlock","4321")')) === false); M.cfg.until = 0;
+    ok('odblokowanie', await js('api.call("unlock","4321")')); await wait(400);
+    offline = true; await js(`api.call("reload","${fb}")`); await wait(900); ok('brak internetu: komunikat', (await st()).accounts[1].status === 'error' && !vis(fb), JSON.stringify((await st()).accounts[1])); shot('6-brak-sieci'); offline = false; await js(`api.call("reload","${fb}")`); await wait(900); ok('ponowienie', (await st()).accounts[1].status === 'ready' && vis(fb));
+    await js(`api.call("zoom","${wa}",-1)`); await wait(200); ok('zoom', Math.abs(wc(wa).getZoomFactor() - 0.9) < 0.01);
+    M.sleep(gm); await js(`api.call("show","${gm}")`); await wait(900); ok('uśpienie i obudzenie', M.live.has(gm) && vis(gm));
+    await js('api.call("count",2)'); await js('api.call("split",0.6)'); await wait(500); ok('2 okna, podział 60/40', Math.abs(M.live.get((await st()).panes[0]).view.getBounds().width / (M.live.get((await st()).panes[1]).view.getBounds().width) - 1.5) < 0.05); shot('7-dwa');
+    const saved = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'ustawienia.json'))); ok('zapis bez jawnego PIN-u', saved.accounts.length === 3 && !JSON.stringify(saved).includes('"4321"'));
+    const nt = (o) => wc(wa).executeJavaScript(`(()=>{const n=new Notification('Jan Kowalski',{body:'tajna treść'});window.__n=n;const r=[n.title,n.body];${o || ''};n.close();return r})()`);
+    ok('powiadomienie z treścią', (await nt()).join('|') === 'Jan Kowalski|tajna treść'); await js('api.call("setting","priv",true)'); ok('powiadomienie bez treści', (await nt()).join('|') === 'WhatsApp|Nowa wiadomość', (await nt()).join('|')); await js('api.call("setting","priv",false)');
+    await js('api.call("count",1)'); await js(`api.call("show","${gm}")`); await wait(200); await nt("n.dispatchEvent(new Event('click'))"); await wait(300); ok('kliknięcie powiadomienia otwiera rozmowę', (await st()).panes[0] === wa);
+    const key = (keyCode, modifiers) => { wc((M.cfg.panes[0])).sendInputEvent({ type: 'keyDown', keyCode, modifiers }); return wait(250); };
+    await key('2', ['control']); ok('Ctrl+2', (await st()).panes[0] === fb); await key('Tab', ['control']); ok('Ctrl+Tab', (await st()).panes[0] === gm);
+    const now = new Date(); const hm = (d) => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); await js(`api.call("setting","from","${hm(new Date(now - 6e5))}")`); await js(`api.call("setting","to","${hm(new Date(+now + 12e5))}")`); await js('api.call("setting","quiet",true)'); await wait(150); ok('godziny ciszy', wc(wa).isAudioMuted() && (await wc(wa).executeJavaScript('Notification.permission')) === 'denied'); await js('api.call("setting","quiet",false)');
+    ok('zła własna strona odrzucona', !(await js('api.call("addCustom","http://a.pl")')) && !(await js('api.call("addCustom","javascript:1")')) && !(await js('api.call("addCustom","https://accounts.google.com/")'))); ok('własna strona', await js('api.call("addCustom","https://chat.przyklad.pl/")')); await wait(900); s = await st(); const cu = s.accounts[3]; ok('własna strona działa', cu.name === 'chat.przyklad.pl' && cu.status === 'ready', JSON.stringify(cu));
+    await js(`api.call("up","${cu.id}")`); ok('zmiana kolejności', (await st()).accounts[2].id === cu.id); await js(`api.call("remove","${cu.id}")`); await js('api.call("count",2)');
+    await js('openAdd()'); await wait(200); shot('9-dodaj'); await js('closeModal()');
+    await js('api.call("setting","theme","light")'); await wait(400); ok('jasny wygląd także w stronach', await wc(wa).executeJavaScript('matchMedia("(prefers-color-scheme: light)").matches') && (await js('getComputedStyle(document.body).backgroundColor')) === 'rgb(243, 245, 250)'); await js('openSettings()'); await wait(300); shot('9-jasny'); await js('closeModal()'); await js('api.call("setting","theme","dark")'); ok('ciemny wygląd', await wc(wa).executeJavaScript('matchMedia("(prefers-color-scheme: dark)").matches'));
+    await js('openSettings()');
+    let bad = []; for (const c of ['en','de','fr','es','it','pt','nl','cs','sk','uk','ru','tr','zh','pl']) { await js(`api.call("setting","lang","${c}")`); await wait(120); await js('openSettings()'); const o = await js('(()=>{const b=document.querySelector("#box");const r=[...document.querySelectorAll(".rail .nm")].filter(x=>x.scrollHeight>x.clientHeight+1||x.scrollWidth>x.clientWidth+1).map(x=>x.textContent);return {w:b.scrollWidth>b.clientWidth+1,r,h:document.querySelector("#box h1").textContent}})()'); if (o.w || o.r.length) bad.push(c + JSON.stringify(o)); if (['de','ru','zh'].includes(c)) shot('8-' + c); }
+    ok('14 języków mieści się w oknie', !bad.length, bad.join(' ')); await js('closeModal()');
+    ok('brak błędów w konsoli', !errs.length, errs.join('\n'));
+  } catch (e) { console.error(e); fails++; }
+  console.log('Błędów:', fails); app.exit(fails ? 1 : 0);
+});

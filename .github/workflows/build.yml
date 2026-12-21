@@ -1,0 +1,80 @@
+name: Budowanie i testy
+on:
+  push:
+    branches: ['test-*', 'wydaj-v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+      - name: Test programu
+        run: npm run e2e
+      - name: Program i instalator
+        shell: pwsh
+        run: |
+          npm run pack:win
+          if ($LASTEXITCODE -ne 0) { throw 'pack' }
+          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+          $v = node -p "require('./package.json').version"
+          Push-Location installer
+          & "C:\Program Files (x86)\NSIS\makensis.exe" /V2 /DVERSION=$v /DSRCDIR=..\dist\win-unpacked komunikatory.nsi
+          if ($LASTEXITCODE -ne 0) { throw 'makensis' }
+          Pop-Location
+      - name: Instalacja, uruchomienie, aktualizacja, odinstalowanie
+        shell: pwsh
+        run: ./test/instalator.ps1 -Setup "$PWD\dist\Komunikatory-Windows.exe"
+      - name: Prawdziwe strony (bez logowania)
+        continue-on-error: true
+        timeout-minutes: 8
+        run: npm run live
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: dowody, path: "win/*\nlive/*" }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: dist/Komunikatory-Windows.exe, if-no-files-found: error }
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+      - run: xvfb-run -a npx electron --no-sandbox test/e2e.js
+      - run: npx electron-builder --linux AppImage --publish never
+      - name: Start AppImage
+        run: |
+          chmod +x dist/Komunikatory-Linux.AppImage
+          (timeout 25 xvfb-run -a dist/Komunikatory-Linux.AppImage --appimage-extract-and-run --no-sandbox || true)
+          test -f "$HOME/.config/Komunikatory by Paker/ustawienia.json" || ls -la "$HOME/.config/Komunikatory by Paker"
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: dist/Komunikatory-Linux.AppImage, if-no-files-found: error }
+  publish:
+    needs: [windows, linux]
+    if: startsWith(github.ref, 'refs/heads/wydaj-v') && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: '{windows,linux}', path: dist, merge-multiple: true }
+      - name: Wydanie
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$(node -p "require('./package.json').version")"
+          [[ "$GITHUB_REF_NAME" == "wydaj-$tag" ]]
+          if gh release view "$tag" >/dev/null 2>&1; then echo 'Wydanie już istnieje'; exit 1; fi
+          (cd dist && sha256sum Komunikatory-Windows.exe Komunikatory-Linux.AppImage > SHA256SUMS.txt)
+          gh release create "$tag" --target "$GITHUB_SHA" --draft --title "Komunikatory by Paker $tag" --notes-file RELEASE.md dist/Komunikatory-Windows.exe dist/Komunikatory-Linux.AppImage dist/SHA256SUMS.txt
+          gh release edit "$tag" --draft=false --latest
