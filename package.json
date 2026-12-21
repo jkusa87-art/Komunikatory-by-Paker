@@ -1,0 +1,48 @@
+{
+  "name": "komunikatory-by-paker",
+  "productName": "Komunikatory by Paker",
+  "version": "0.3.0",
+  "description": "Komunikatory by Paker",
+  "main": "main.js",
+  "author": "jkusa87-art <282698470+jkusa87-art@users.noreply.github.com>",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/logic.test.js",
+    "e2e": "electron test/e2e.js",
+    "pack:win": "node pack.js",
+    "live": "electron test/live.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "license": "GPL-3.0-only",
+  "homepage": "https://pakersoft.com/",
+  "repository": "github:jkusa87-art/Komunikatory-by-Paker",
+  "build": {
+    "appId": "pl.paker.komunikatory",
+    "productName": "Komunikatory by Paker",
+    "files": [
+      "main.js",
+      "preload.js",
+      "view-preload.js",
+      "src/**",
+      "renderer/**",
+      "build/icon.png",
+      "build/anim.webp",
+      "package.json",
+      "LICENSE.txt"
+    ],
+    "directories": {
+      "buildResources": "build"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Network;InstantMessaging",
+      "icon": "build/icon.png",
+      "artifactName": "Komunikatory-Linux.AppImage"
+    }
+  }
+}
