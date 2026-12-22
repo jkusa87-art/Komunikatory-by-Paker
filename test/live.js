@@ -8,10 +8,15 @@ const M = require('../main.js'); const wait = (ms) => new Promise((r) => setTime
 app.whenReady().then(async () => {
   await wait(3000); const js = (c) => M.getWin().webContents.executeJavaScript(c, true); const lines = [];
   for (const k of Object.keys(M.SERVICES).filter((x) => !M.SERVICES[x].app)) {
-    await js(`api.call("add","${k}")`); await wait(+process.env.WAIT || 25000); if (k === 'discord') await wait(30000);
+    await js(`api.call("add","${k}")`); await wait(+process.env.WAIT || 18000); if (k === 'discord') await wait(30000);
     const a = M.cfg.accounts.at(-1); const r = M.live.get(a.id); const wc = r.view.webContents;
     const text = await wc.executeJavaScript('document.body.innerText.slice(0,400)').catch((e) => 'BŁĄD ' + e.message);
     lines.push(`## ${k}\nstan: ${r.status}\nadres: ${wc.getURL().split('?')[0]}\ntytuł: ${wc.getTitle()}\ntekst: ${text.replace(/\s+/g, ' ')}\n`);
+    if (k === 'gg') {
+      console.log('GG elementy:', await wc.executeJavaScript('JSON.stringify([...document.querySelectorAll("a,button,input,iframe")].map(e=>[e.tagName,(e.innerText||e.placeholder||"").trim().slice(0,40),(e.href||e.src||e.type||"").slice(0,90)]).slice(0,60))'));
+      await wc.executeJavaScript('(()=>{const b=[...document.querySelectorAll("button")].find(e=>/zgadzam|akceptuj|odrzu/i.test(e.innerText));const l=[...document.querySelectorAll("a,button")].filter(e=>/zaloguj/i.test(e.innerText));(l[0]||{click(){}}).click();return l.length})()', true); await wait(8000);
+      fs.writeFileSync(path.join(out, 'gg-logowanie.png'), (await wc.capturePage()).toPNG()); console.log('GG po kliknięciu:', wc.getURL(), (await wc.executeJavaScript('document.body.innerText.slice(0,600)')).replace(/\s+/g, ' '), 'okna:', require('electron').BrowserWindow.getAllWindows().map((w) => w.webContents.getURL()).join(' '), 'na zewnątrz:', outside.join(' '));
+    }
     const img = await wc.capturePage().catch(() => null); if (img) fs.writeFileSync(path.join(out, k + '.png'), img.toPNG());
   }
   lines.push('otwarte na zewnątrz: ' + outside.map((u) => u.split('?')[0]).join(', '));

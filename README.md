@@ -1,6 +1,6 @@
 # Komunikatory by Paker
 
-Wszystkie rozmowy w jednym oknie: WhatsApp, Messenger, Telegram, Discord, Instagram, Slack, Microsoft Teams i własne strony. Darmowy program na Windows i Linux, bez konta Paker i bez naszego serwera.
+Wszystkie rozmowy w jednym oknie: WhatsApp, Messenger, Telegram, Discord, Gadu-Gadu, Instagram, Slack, Microsoft Teams, Snapchat, X, LinkedIn, Threema, Element i własne strony. Darmowy program na Windows i Linux, bez konta Paker i bez naszego serwera.
 
 [English](README.en.md) · [Pobierz](https://github.com/jkusa87-art/Komunikatory-by-Paker/releases/latest) · [pakersoft.com](https://pakersoft.com/?app=messengers)
 
@@ -18,7 +18,7 @@ Wszystkie rozmowy w jednym oknie: WhatsApp, Messenger, Telegram, Discord, Instag
 ## Warto wiedzieć
 
 - **Signal** nie ma wersji przeglądarkowej, dlatego program uruchamia osobną aplikację Signal.
-- **Wiadomości Google** otwierają się w osobnym oknie Chrome, bo Google nie pozwala logować się kontem w oknie innego programu. Z tego samego powodu do pozostałych komunikatorów loguj się hasłem lub kodem QR, a nie przyciskiem Google. Przycisk „Otwórz w Chrome” otwiera stronę tam, gdzie działają hasła zapisane w Google.
+- **Wiadomości Google i Google Chat** otwierają się w osobnym oknie Chrome, bo Google nie pozwala logować się kontem w oknie innego programu. Z tego samego powodu do pozostałych komunikatorów loguj się hasłem lub kodem QR, a nie przyciskiem Google. Przycisk „Otwórz w Chrome” otwiera stronę tam, gdzie działają hasła zapisane w Google.
 - **PIN** zasłania program, ale nie szyfruje danych na dysku.
 - Instalator nie ma podpisu cyfrowego, więc Windows może ostrzec przed nieznanym wydawcą.
 - Program jest niezależny. Nazwy komunikatorów należą do ich właścicieli i służą tylko do wskazania usługi.

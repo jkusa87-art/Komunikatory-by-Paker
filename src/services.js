@@ -8,7 +8,14 @@ module.exports = {
   instagram: { name: 'Instagram', url: 'https://www.instagram.com/direct/inbox/', hosts: ['instagram.com', 'facebook.com'], external: ['l.instagram.com', 'l.facebook.com'], popups: true, hint: 'account', color: '#c1357e', letter: 'I' },
   slack: { name: 'Slack', url: 'https://app.slack.com/client', hosts: ['slack.com'], external: ['slack-redir.net'], popups: true, hint: 'account', color: '#7d3a7a', letter: 'S' },
   teams: { name: 'Microsoft Teams', url: 'https://teams.microsoft.com/v2/', hosts: ['teams.microsoft.com', 'teams.live.com', 'teams.cloud.microsoft', 'login.microsoftonline.com', 'login.live.com', 'login.microsoft.com'], popups: true, hint: 'account', color: '#5558af', letter: 'T' },
+  gg: { name: 'Gadu-Gadu (GG)', url: 'https://www.gg.pl/', hosts: ['gg.pl'], popups: true, hint: 'account', color: '#c98a00', letter: 'GG' },
+  snapchat: { name: 'Snapchat', url: 'https://www.snapchat.com/web/', hosts: ['snapchat.com'], popups: true, hint: 'account', color: '#8f8400', letter: 'S' },
+  x: { name: 'X', url: 'https://x.com/messages', hosts: ['x.com', 'twitter.com'], hint: 'account', color: '#3c4454', letter: 'X' },
+  linkedin: { name: 'LinkedIn', url: 'https://www.linkedin.com/messaging/', hosts: ['linkedin.com'], hint: 'account', color: '#1f69b3', letter: 'L' },
+  threema: { name: 'Threema', url: 'https://web.threema.ch/', hosts: ['web.threema.ch'], color: '#2f7d4f', letter: 'T' },
+  element: { name: 'Element (Matrix)', url: 'https://app.element.io/', hosts: ['app.element.io'], hint: 'account', color: '#0b8a6b', letter: 'E' },
   // Google nie pozwala logować się kontem w oknie innego programu, dlatego otwieramy Chrome.
   gmessages: { nameKey: 'gmessages', name: 'Google Messages', app: true, url: 'https://messages.google.com/web/', hint: 'inChrome', color: '#2f7cf6', letter: 'G' },
+  gchat: { name: 'Google Chat', app: true, url: 'https://chat.google.com/', hint: 'inChrome', color: '#188a4a', letter: 'C' },
   signal: { name: 'Signal', app: true, hint: 'signal', color: '#5b6b8c', letter: 'S' },
 };

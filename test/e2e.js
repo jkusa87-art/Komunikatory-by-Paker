@@ -18,7 +18,7 @@ app.whenReady().then(async () => {
     const errs = []; w.webContents.on('console-message', (e) => { if (e.level === 'error') errs.push(e.message); });
     shot('1-start');
     await js('document.querySelector("#add").click()'); await wait(300); shot('2-dodaj');
-    ok('lista komunikatorów', (await js('document.querySelectorAll(".svc").length')) === 9);
+    ok('lista komunikatorów', (await js('document.querySelectorAll(".svc").length')) === 16);
     await js('document.querySelector(".svc").click()'); await wait(1200);
     await js('api.call("count",3)'); await js('api.call("add","messenger")'); await wait(500); await js('api.call("add","telegram")'); await wait(1500);
     let s = await st(); ok('3 konta w 3 panelach', s.panes.filter(Boolean).length === 3, JSON.stringify(s.panes));
