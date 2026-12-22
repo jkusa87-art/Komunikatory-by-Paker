@@ -1,0 +1,10 @@
+Ikony komunikatorów / Messenger icons
+
+Znaki należą do ich właścicieli i służą tylko do wskazania usługi. Program nie jest z nimi powiązany.
+The marks belong to their owners and only identify the service. This program is not affiliated with them.
+
+- whatsapp, messenger, telegram, discord, slack: SVG Logos (gilbarbara/logos), CC0 1.0
+- instagram, teams, snapchat, linkedin, element, gmessages, gchat, signal: selfh.st/icons, CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+- x, threema, vk, ok, viber: Simple Icons, CC0 1.0 (dodane kolorowe tło / coloured background added)
+- gg: Pidgin (pidgin-data), GPL-2.0-or-later

@@ -15,7 +15,9 @@ function el(tag, props = {}, ...kids) {
 const call = (...a) => window.api.call(...a);
 let S = null; let modal = null; let drag = null; let paneKey = '';
 
-const dot = (x) => { const s = typeof x === 'string' ? S.services[x] : x; const d = el('span', { className: 'dot', textContent: s.letter }); d.style.background = s.color; return d; };
+const dot = (x) => { const s = typeof x === 'string' ? S.services[x] : x; const icon = s.icon || S.services[s.service]?.icon;
+  if (icon) return el('img', { className: 'dot ikona', src: icon, alt: '', draggable: false }); // własne strony nie mają ikony, zostaje litera
+  const d = el('span', { className: 'dot', textContent: s.letter }); d.style.background = s.color; return d; };
 function ib(icon, title, fn) { return el('button', { className: 'ib', title, ariaLabel: title, html: svg(icon), onclick: fn }); }
 
 function sendRects() {
