@@ -1,0 +1,30 @@
+name: Test z Menedżerem Paker
+on:
+  workflow_dispatch:
+  push: { branches: ['test-menedzer*'] }
+permissions: { contents: read }
+jobs:
+  aktualizacja:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Stara wersja, potem Menedżer
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
+          New-Item -ItemType Directory out | Out-Null
+          function Shot($n) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PWD\out\$n.png") }
+          $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerKomunikatory'
+          $r = 'https://github.com/jkusa87-art'
+          Invoke-WebRequest "$r/Komunikatory-by-Paker/releases/download/v0.3.0/Komunikatory-Windows.exe" -OutFile k.exe
+          Start-Process .\k.exe '/S' -Wait; Write-Host "przed: $((Get-ItemProperty $key).DisplayVersion)"
+          Invoke-WebRequest "$r/Paker-Menedzer/releases/latest/download/Paker-Menedzer-Windows.exe" -OutFile m.exe
+          Start-Process .\m.exe; $v = ''
+          for ($i = 1; $i -le 40; $i++) { Start-Sleep 10; $v = (Get-ItemProperty $key -ErrorAction SilentlyContinue).DisplayVersion; if ($i -in 3, 9) { Shot "menedzer-$i" }; if ($v -eq '0.3.1') { break } }
+          Start-Sleep 5; Shot 'koniec'
+          $names = [System.Windows.Automation.AutomationElement]::RootElement.FindAll('Descendants', (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, (Get-Process | Where-Object { $_.ProcessName -like '*enedzer*' -or $_.ProcessName -eq 'm' } | Select-Object -First 1).Id))) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -match 'essengers|omunikatory' }
+          Write-Host "w Menedżerze: $($names -join ' | ')"; Write-Host "po: $v; wydawca: $((Get-ItemProperty $key).Publisher)"
+          if ($v -ne '0.3.1') { throw 'Menedżer nie zaktualizował programu' }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: menedzer, path: out }
