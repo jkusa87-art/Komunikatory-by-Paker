@@ -23,7 +23,7 @@ Wszystkie rozmowy w jednym oknie: WhatsApp, Messenger, Telegram, Discord, Gadu-G
 - **Wiadomości Google i Google Chat** otwierają się w osobnym oknie Chrome, bo Google nie pozwala logować się kontem w oknie innego programu. Z tego samego powodu do pozostałych komunikatorów loguj się hasłem lub kodem QR, a nie przyciskiem Google. Przycisk „Otwórz w Chrome” otwiera stronę tam, gdzie działają hasła zapisane w Google.
 - **PIN** zasłania program, ale nie szyfruje danych na dysku.
 - Instalator nie ma podpisu cyfrowego, więc Windows może ostrzec przed nieznanym wydawcą.
-- Program jest niezależny. Nazwy komunikatorów należą do ich właścicieli i służą tylko do wskazania usługi.
+- Program jest niezależny. Nazwy i ikony komunikatorów należą do ich właścicieli i służą tylko do wskazania usługi.
 
 ## Budowanie
 

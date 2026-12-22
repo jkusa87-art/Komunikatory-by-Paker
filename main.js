@@ -51,7 +51,7 @@ function publicState() {
     lang: lang(), langSet: cfg.lang, version: app.getVersion(), locked, hasPin: !!cfg.pin, until: cfg.until,
     // Zablokowany ekran nie zdradza nazw kont ani liczników.
     accounts: locked ? [] : cfg.accounts.map((a) => { const r = live.get(a.id); return { id: a.id, service: a.service, color: svc(a).color, letter: svc(a).letter, name: a.name, zoom: a.zoom || 1, unread: r ? r.unread : 0, status: r ? r.status : 'asleep' }; }),
-    services: Object.fromEntries(Object.entries(SERVICES).map(([k, s]) => [k, { name: svcName(s), hint: s.hint || 'qr', color: s.color, letter: s.letter, app: !!s.app }])),
+    services: Object.fromEntries(Object.entries(SERVICES).map(([k, s]) => [k, { name: svcName(s), hint: s.hint || 'qr', color: s.color, letter: s.letter, icon: `ikony/${k}.svg`, app: !!s.app }])),
     count: cfg.count, panes: locked ? [] : cfg.panes, active: cfg.active, split: cfg.split,
     theme: cfg.theme, priv: cfg.priv, quiet: cfg.quiet, from: cfg.from, to: cfg.to, autostart: cfg.autostart, windows: process.platform === 'win32', dnd: cfg.dnd, tray: cfg.tray, sleep: cfg.sleep, lockIdle: cfg.lockIdle,
   };
