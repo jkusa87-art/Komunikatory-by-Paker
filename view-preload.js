@@ -27,3 +27,30 @@ contextBridge.executeInMainWorld({
   },
   args: [info, clicked],
 });
+
+// Klucze dostępu: strony pytają o nie w tle zaraz po otwarciu. Przeglądarka pokazuje wtedy tylko podpowiedź w polu,
+// a Electron od razu otwiera okno Windows „Włóż klucz zabezpieczeń”. Pytania w tle zatrzymujemy, a kliknięte przez użytkownika działają.
+contextBridge.executeInMainWorld({
+  func: () => {
+    const store = window.CredentialsContainer && CredentialsContainer.prototype;
+    if (!store || !window.PublicKeyCredential) return;
+    let last = -1e9;
+    const mark = (e) => { if (e.isTrusted) last = performance.now(); };
+    window.addEventListener('pointerdown', mark, true);
+    window.addEventListener('keydown', mark, true);
+    const native = store.get;
+    store.get = function get(options) {
+      if (!options || !options.publicKey) return native.apply(this, arguments);
+      const signal = options.signal;
+      if (options.mediation === 'conditional') {
+        return new Promise((_ok, fail) => {
+          if (!signal) return;
+          if (signal.aborted) fail(signal.reason); else signal.addEventListener('abort', () => fail(signal.reason), { once: true });
+        });
+      }
+      if (performance.now() - last > 15000) return Promise.reject(new DOMException('Passkey request without user action', 'NotAllowedError'));
+      return native.apply(this, arguments);
+    };
+    PublicKeyCredential.isConditionalMediationAvailable = () => Promise.resolve(false);
+  },
+});

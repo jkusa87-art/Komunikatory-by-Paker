@@ -33,6 +33,7 @@ VIAddVersionKey "CompanyName" "PakerSoft"
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
 !include "nsDialogs.nsh"
+!include "skroty.nsh"
 
 !define MUI_ICON "icon.ico"
 !define MUI_UNICON "icon.ico"
@@ -316,6 +317,7 @@ Section "Uninstall"
   Sleep 300
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\${EXE}"
   DeleteRegKey HKLM "Software\Paker\Komunikatory"
+  !insertmacro PakerUsunSkroty "$INSTDIR\${EXE}" all
   Delete "$SMPROGRAMS\Komunikatory by Paker.lnk"
   ${un.GetFileName} "$INSTDIR" $0
   ${If} $0 == "Komunikatory by Paker"

@@ -29,6 +29,8 @@ app.whenReady().then(async () => {
     const b = M.live.get(fb).view.getBounds(); const dom = await js('(()=>{const r=document.querySelectorAll(".body")[1].getBoundingClientRect();return [r.x,r.y,r.width].map(Math.round)})()'); ok('okno trafia w panel', Math.abs(b.x - dom[0]) < 2 && Math.abs(b.y - dom[1]) < 2 && Math.abs(b.width - dom[2]) < 2, JSON.stringify([b, dom]));
     const ua = await wc(wa).executeJavaScript('navigator.userAgent'); ok('identyfikator Chromium', !/electron|komunikator/i.test(ua) && /Chrome\//.test(ua), ua); console.log(ua);
     ok('strona bez dostępu do programu', await wc(wa).executeJavaScript('typeof api==="undefined"&&typeof require==="undefined"'));
+    const key1 = await wc(wa).executeJavaScript(`(async()=>{const pk={challenge:new Uint8Array(16),timeout:3000};const c=new AbortController();const bg=navigator.credentials.get({mediation:'conditional',publicKey:pk,signal:c.signal}).then(()=>'ok',(e)=>e.name);const first=await Promise.race([bg,new Promise((r)=>setTimeout(()=>r('czeka'),700))]);c.abort();return [await PublicKeyCredential.isConditionalMediationAvailable(),first,await bg,await navigator.credentials.get({publicKey:pk}).catch((e)=>e.message)].join('|')})()`);
+    ok('klucz dostępu: bez okna Windows, dopóki użytkownik nie kliknie', key1 === 'false|czeka|AbortError|Passkey request without user action', key1);
     await wc(wa).executeJavaScript('document.cookie="a=1;max-age=999";localStorage.x=1');
     await js('api.call("add","whatsapp")'); await wait(900); s = await st(); const wa2 = s.accounts[3].id;
     ok('drugie konto osobno', (await wc(wa2).executeJavaScript('localStorage.x+document.cookie')) === 'undefined'); ok('nazwa drugiego konta', s.accounts[3].name === 'WhatsApp 2');
