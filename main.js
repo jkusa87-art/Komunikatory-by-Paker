@@ -348,7 +348,7 @@ app.on('will-quit', (e) => {
   if (flushed) return;
   e.preventDefault(); flushed = true;
   const all = cfg.accounts.map((a) => { const ses = session.fromPartition(partition(a.id)); ses.flushStorageData(); return ses.cookies.flushStore().catch(() => {}); });
-  Promise.race([Promise.all(all), new Promise((r) => setTimeout(r, 3000))]).then(() => app.quit());
+  Promise.race([Promise.all(all), new Promise((r) => setTimeout(r, 3000))]).then(() => app.exit(0)); // okna są już zamknięte
 });
 app.on('window-all-closed', () => app.quit());
 app.whenReady().then(() => {
