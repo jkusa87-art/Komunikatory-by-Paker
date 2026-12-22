@@ -111,7 +111,7 @@ function openSettings(msg) {
     el('h3', { textContent: t('pin') }), el('p', { textContent: t('pinP') }),
     el('div', { className: 'pinrow' }, S.hasPin ? old : null, nw, el('button', { className: 'btn', textContent: t('pinSet'), onclick: () => (nw.value ? setPin(nw.value) : (err.textContent = t('pinBad'))) }), S.hasPin ? el('button', { className: 'btn', textContent: t('pinOff'), onclick: () => setPin('') }) : null),
     err, pick('lockIdle', t('idle'), [0, 1, 5, 15, 30]),
-    el('p', { textContent: t('keys') }), el('h3', { textContent: t('about') }), el('p', { textContent: `${t('app')} ${S.version}. ${t('aboutP')}` }), el('button', { className: 'btn', textContent: t('site'), onclick: () => call('site') }),
+    el('p', { textContent: t('keys') }), el('h3', { textContent: t('about') }), el('p', { textContent: `${t('app')} ${S.version} · pakersoft.com. ${t('aboutP')}` }), el('button', { className: 'btn', textContent: t('site'), onclick: () => call('site') }),
     el('div', { className: 'end' }, el('button', { className: 'btn pri', textContent: t('close'), onclick: closeModal }))].filter(Boolean));
   show('settings');
 }

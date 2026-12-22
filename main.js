@@ -342,6 +342,14 @@ function createWindow() {
 if (!lnk) {
 app.on('second-instance', () => win && reveal());
 app.on('before-quit', () => { quitting = true; });
+// Logowanie ma przetrwać zamknięcie: zapisujemy ciasteczka, zanim program zniknie.
+let flushed = false;
+app.on('will-quit', (e) => {
+  if (flushed) return;
+  e.preventDefault(); flushed = true;
+  const all = cfg.accounts.map((a) => { const ses = session.fromPartition(partition(a.id)); ses.flushStorageData(); return ses.cookies.flushStore().catch(() => {}); });
+  Promise.race([Promise.all(all), new Promise((r) => setTimeout(r, 3000))]).then(() => app.quit());
+});
 app.on('window-all-closed', () => app.quit());
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);

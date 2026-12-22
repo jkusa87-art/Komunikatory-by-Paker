@@ -1,17 +1,22 @@
 {
   "name": "komunikatory-by-paker",
   "productName": "Komunikatory by Paker",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Komunikatory by Paker",
   "main": "main.js",
-  "author": "jkusa87-art <282698470+jkusa87-art@users.noreply.github.com>",
+  "author": {
+    "name": "PakerSoft",
+    "email": "282698470+jkusa87-art@users.noreply.github.com",
+    "url": "https://pakersoft.com/"
+  },
   "private": true,
   "scripts": {
     "start": "electron .",
     "test": "node --test test/logic.test.js",
     "e2e": "electron test/e2e.js",
     "pack:win": "node pack.js",
-    "live": "electron test/live.js"
+    "live": "electron test/live.js",
+    "pamiec": "electron test/pamiec.js"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",
