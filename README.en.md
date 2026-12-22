@@ -4,6 +4,8 @@ All your chats in one window: WhatsApp, Messenger, Telegram, Discord, Gadu-Gadu,
 
 [Polski](README.md) · [Download](https://github.com/jkusa87-art/Komunikatory-by-Paker/releases/latest) · [pakersoft.com](https://pakersoft.com/?app=messengers)
 
+> **Test version – you’re invited to try it out!** We have not yet checked signing in with real accounts in every messenger. Tell us what works and what doesn’t: pakersoft@gmail.com (name the messenger and your system; no passwords or QR codes).
+
 - 1 to 4 chats side by side, with a remembered layout
 - several accounts of the same messenger, each in its own session
 - unread counters, also on the Windows taskbar icon
