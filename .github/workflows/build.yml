@@ -38,7 +38,7 @@ jobs:
         run: ./test/instalator.ps1 -Setup "$PWD\dist\Komunikatory-Windows.exe"
       - name: Prawdziwe strony (bez logowania)
         continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: npm run live
       - if: always()
         uses: actions/upload-artifact@v4

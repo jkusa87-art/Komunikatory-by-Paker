@@ -211,6 +211,7 @@ function chromePath() {
   return [process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean).map((d) => path.join(d, tail)).find((f) => fs.existsSync(f));
 }
 const browserApp = () => (process.platform === 'win32' ? chromePath() : ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find((f) => fs.existsSync(f)));
+function inChrome(k) { const { url } = SERVICES[k]; const c = browserApp(); if (c) launch(c, ['--app=' + url]); else openOutside(url); }
 function launch(exe, args) {
   const p = spawn(exe, args, { detached: true, stdio: 'ignore' });
   p.on('error', () => notice(T('noStart')));
@@ -274,10 +275,8 @@ const handlers = {
   reload: (id) => { const r = live.get(id); if (!r) return wake(id); r.status = 'loading'; r.view.webContents.loadURL(svc(acc(id)).url).catch(() => {}); push(); },
   zoom: (id, d) => { const a = acc(id); if (!a) return; a.zoom = Math.min(1.5, Math.max(0.5, Math.round(((a.zoom || 1) + (d > 0 ? 0.1 : -0.1)) * 10) / 10)); const r = live.get(id); if (r) r.view.webContents.setZoomFactor(a.zoom); save(); push(); },
   chrome: (id) => { const a = acc(id); if (!a) return; const url = svc(a).url; const c = browserApp(); if (c) launch(c, ['--app=' + url]); else openOutside(url); },
-  gmessages: () => {
-    const url = SERVICES.gmessages.url; const c = browserApp();
-    if (c) launch(c, ['--app=' + url]); else openOutside(url);
-  },
+  gmessages: () => inChrome('gmessages'),
+  gchat: () => inChrome('gchat'),
   signal: () => {
     const exe = process.platform !== 'win32' ? '/usr/bin/signal-desktop' : process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs', 'signal-desktop', 'Signal.exe');
     if (exe && fs.existsSync(exe)) launch(exe, []); else { notice(T('noSignal')); openOutside('https://signal.org/download/'); }
