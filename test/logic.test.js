@@ -27,6 +27,9 @@ test('panele', () => {
   a.deepEqual(L.resizePanes(['a'], 3, 0), ['a', null, null]);
   a.deepEqual(L.resizePanes(['a', 'b', 'c'], 2, 2), ['a', 'c']);
 });
+test('każdy komunikator ma ikonę', () => {
+  const fs = require('fs'); for (const k of Object.keys(S)) { const x = fs.readFileSync(require('path').join(__dirname, '../renderer/ikony', k + '.svg'), 'utf8'); a.ok(x.includes('<svg') && !/<script|\son\w+=/i.test(x), k); }
+});
 const I = require('../src/i18n');
 test('komplet 14 tłumaczeń', () => {
   for (const [k, v] of Object.entries(I.D)) { a.equal(v.length, 14, k); a.ok(v.every((x) => x.trim()), k); a.equal(new Set(v.map((x) => x.includes('{n}'))).size, 1, k); }
