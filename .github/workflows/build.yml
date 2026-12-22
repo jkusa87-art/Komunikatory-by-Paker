@@ -17,6 +17,11 @@ jobs:
       - run: npm test
       - name: Test programu
         run: npm run e2e
+      - name: Czy pamięta logowanie po zamknięciu
+        shell: pwsh
+        run: |
+          $env:PROFIL = "$env:RUNNER_TEMP\pamiec"
+          foreach ($f in '1', '2') { $env:FAZA = $f; npm run pamiec; if ($LASTEXITCODE -ne 0) { throw "faza $f" } }
       - name: Program i instalator
         shell: pwsh
         run: |
