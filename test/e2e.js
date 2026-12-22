@@ -1,10 +1,11 @@
 'use strict';
 // Prawdziwy program na podstawionych stronach (bez internetu i bez prawdziwych kont).
-const { app, shell, dialog } = require('electron'); const fs = require('fs'); const os = require('os'); const path = require('path'); const { execFileSync } = require('child_process');
+const { app, shell, dialog, Menu } = require('electron'); const fs = require('fs'); const os = require('os'); const path = require('path'); const { execFileSync } = require('child_process');
 app.setPath('userData', fs.mkdtempSync(path.join(os.tmpdir(), 'kom-')));
 app.commandLine.appendSwitch('lang', process.env.L10N || 'pl');
 const outside = []; shell.openExternal = async (u) => { outside.push(u); };
-dialog.showMessageBox = async () => ({ response: 0 });
+let answer = 0; let asked = 0; dialog.showMessageBox = async () => { asked++; return { response: answer }; };
+let menu = null; const build = Menu.buildFromTemplate; Menu.buildFromTemplate = (x) => { menu = x; const m = build.call(Menu, x); m.popup = () => {}; return m; };
 let offline = false;
 const page = (h, n) => `<!doctype html><title>(${n}) ${h}</title><body style="margin:0;font:18px sans-serif;background:#eef3f8;padding:30px"><h2>Strona testowa: ${h}</h2><p>Tu w prawdziwym programie są rozmowy.</p><a id=o href="https://example.com/x">link</a> <a id=g href="https://accounts.google.com/x">google</a> <a id=w target=_blank href="https://example.org/y">nowe okno</a></body>`;
 app.on('session-created', (ses) => ses.protocol.handle('https', (r) => { const u = new URL(r.url); if (offline) return Response.error(); if (/pakersoft|github/.test(u.hostname)) return new Response(JSON.stringify({ banners: [] }), { headers: { 'content-type': 'application/json' } }); return new Response(page(u.hostname + u.pathname, { 'web.whatsapp.com': 3, 'www.facebook.com': 12 }[u.hostname] || 0), { headers: { 'content-type': 'text/html;charset=utf-8' } }); }));
@@ -31,7 +32,11 @@ app.whenReady().then(async () => {
     await wc(wa).executeJavaScript('document.cookie="a=1;max-age=999";localStorage.x=1');
     await js('api.call("add","whatsapp")'); await wait(900); s = await st(); const wa2 = s.accounts[3].id;
     ok('drugie konto osobno', (await wc(wa2).executeJavaScript('localStorage.x+document.cookie')) === 'undefined'); ok('nazwa drugiego konta', s.accounts[3].name === 'WhatsApp 2');
-    await js(`api.call("remove","${wa2}")`); await wait(400); ok('usuwanie konta', (await st()).accounts.length === 3 && !M.live.has(wa2));
+    shot('3b-krzyzyk'); answer = 1; await js('document.querySelectorAll(".del")[3].click()'); await wait(300); ok('krzyżyk pyta, Anuluj zostawia konto', asked === 1 && (await st()).accounts.length === 4 && M.live.has(wa2));
+    answer = 0; await js('document.querySelectorAll(".del")[3].click()'); await wait(400); ok('usuwanie konta krzyżykiem', asked === 2 && (await st()).accounts.length === 3 && !M.live.has(wa2));
+    const nr = () => js('document.querySelectorAll("#nav .rail").length');
+    await js('api.call("add","whatsapp")'); await wait(700); await js('document.querySelectorAll(".item")[3].dispatchEvent(new MouseEvent("contextmenu",{bubbles:true,cancelable:true}))'); await wait(300); const del = menu && menu[menu.length - 1]; ok('menu prawego przycisku', !!del && del.label === 'Usuń', JSON.stringify(menu)); if (del) del.click(); await wait(400); ok('usuwanie z menu', (await nr()) === 3);
+    await js('api.call("add","whatsapp")'); await wait(700); await js('document.querySelectorAll("#nav .rail")[3].dispatchEvent(new KeyboardEvent("keydown",{key:"Delete",bubbles:true}))'); await wait(400); ok('usuwanie klawiszem Delete', (await nr()) === 3);
     await js(`api.call("show","${gm}")`); await wait(300);
     await wc(wa).executeJavaScript('document.querySelector("#o").click()'); await wait(300); await wc(wa).executeJavaScript('document.querySelector("#w").click()', true); await wait(300);
     ok('obce linki do przeglądarki', outside.join() === 'https://example.com/x,https://example.org/y' && wc(wa).getURL().includes('whatsapp'), outside.join());

@@ -17,6 +17,11 @@ nav{display:flex;flex-direction:column;gap:4px;overflow-y:auto;width:100%;scroll
 .dot.ikona{border-radius:0;object-fit:contain}
 .asleep .dot{opacity:.45}
 .badge{position:absolute;top:2px;right:12px;min-width:20px;height:20px;border-radius:10px;padding:0 5px;background:#e5383b;color:#fff;font-weight:700;font-size:11.5px;display:grid;place-items:center;border:2px solid var(--panel)}
+/* Krzyżyk usuwania: po najechaniu, z klawiatury i zawsze przy otwartym komunikatorze. */
+.item{position:relative;flex:none}
+.del{position:absolute;top:3px;left:5px;width:22px;height:22px;padding:4px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--mut);cursor:pointer;opacity:0}
+.item:hover .del,.item:focus-within .del,.rail.on+.del{opacity:1}.del:hover,.del:focus-visible{background:#d32f35;border-color:#d32f35;color:#fff}
+.del svg{display:block;width:100%;height:100%;stroke-width:2.6}
 .counts{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}
 .counts button{border:1px solid var(--line);background:none;border-radius:7px;width:32px;height:28px;cursor:pointer;color:var(--mut);padding:5px}
 .counts button:hover{border-color:var(--acc2)}.counts button.on{background:var(--panel2);color:var(--acc);border-color:var(--acc)}

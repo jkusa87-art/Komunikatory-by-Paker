@@ -269,6 +269,12 @@ const handlers = {
   activate: (i) => { if (Number.isInteger(i) && i >= 0 && i < cfg.count) { cfg.active = i; save(); push(); } },
   hide: (id) => { cfg.panes = cfg.panes.map((p) => (p === id ? null : p)); save(); layout(); push(); },
   rename: (id, name) => { const a = acc(id); const n = String(name || '').trim().slice(0, 40); if (a && n) { a.name = n; save(); push(); } },
+  menu: (id) => {
+    if (!acc(id)) return;
+    const items = [{ label: T('remove'), click: () => { if (!locked) handlers.remove(id); } }];
+    if (cfg.panes.includes(id)) items.unshift({ label: T('hide'), click: () => { if (!locked) handlers.hide(id); } }, { type: 'separator' });
+    Menu.buildFromTemplate(items).popup({ window: win });
+  },
   remove: async (id) => {
     const a = acc(id); if (!a) return;
     const { response } = await dialog.showMessageBox(win, { type: 'question', buttons: [T('remove'), T('cancel')], defaultId: 1, cancelId: 1, message: T('removeQ', a.name), detail: T('removeD') });
