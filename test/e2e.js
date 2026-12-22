@@ -18,7 +18,7 @@ app.whenReady().then(async () => {
     const errs = []; w.webContents.on('console-message', (e) => { if (e.level === 'error') errs.push(e.message); });
     shot('1-start');
     await js('document.querySelector("#add").click()'); await wait(300); shot('2-dodaj');
-    ok('lista komunikatorów', (await js('document.querySelectorAll(".svc").length')) === 16);
+    ok('lista komunikatorów', (await js('document.querySelectorAll(".svc").length')) === 19);
     await js('document.querySelector(".svc").click()'); await wait(1200);
     await js('api.call("count",3)'); await js('api.call("add","messenger")'); await wait(500); await js('api.call("add","telegram")'); await wait(1500);
     let s = await st(); ok('3 konta w 3 panelach', s.panes.filter(Boolean).length === 3, JSON.stringify(s.panes));
@@ -56,6 +56,7 @@ app.whenReady().then(async () => {
     const now = new Date(); const hm = (d) => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); await js(`api.call("setting","from","${hm(new Date(now - 6e5))}")`); await js(`api.call("setting","to","${hm(new Date(+now + 12e5))}")`); await js('api.call("setting","quiet",true)'); await wait(150); ok('godziny ciszy', wc(wa).isAudioMuted() && (await wc(wa).executeJavaScript('Notification.permission')) === 'denied'); await js('api.call("setting","quiet",false)');
     ok('zła własna strona odrzucona', !(await js('api.call("addCustom","http://a.pl")')) && !(await js('api.call("addCustom","javascript:1")')) && !(await js('api.call("addCustom","https://accounts.google.com/")'))); ok('własna strona', await js('api.call("addCustom","https://chat.przyklad.pl/")')); await wait(900); s = await st(); const cu = s.accounts[3]; ok('własna strona działa', cu.name === 'chat.przyklad.pl' && cu.status === 'ready', JSON.stringify(cu));
     await js(`api.call("up","${cu.id}")`); ok('zmiana kolejności', (await st()).accounts[2].id === cu.id); await js(`api.call("remove","${cu.id}")`); await js('api.call("count",2)');
+    const before = outside.length; await js('api.call("viber")'); await wait(300); ok('Viber bez instalacji: strona pobierania i komunikat', outside[before] === 'https://www.viber.com/download/' && (await js('document.querySelector("#notice").textContent')) === 'Nie znaleziono programu Viber. Otwieram stronę pobierania.', outside[before]);
     await js('openAdd()'); await wait(200); shot('9-dodaj'); await js('closeModal()');
     await js('api.call("setting","theme","light")'); await wait(400); ok('jasny wygląd także w stronach', await wc(wa).executeJavaScript('matchMedia("(prefers-color-scheme: light)").matches') && (await js('getComputedStyle(document.body).backgroundColor')) === 'rgb(243, 245, 250)'); await js('openSettings()'); await wait(300); shot('9-jasny'); await js('closeModal()'); await js('api.call("setting","theme","dark")'); ok('ciemny wygląd', await wc(wa).executeJavaScript('matchMedia("(prefers-color-scheme: dark)").matches'));
     await js('openSettings()');

@@ -88,7 +88,7 @@ function openAdd() {
   const err = el('div', { className: 'err', role: 'status' });
   const url = el('input', { type: 'url', placeholder: 'https://', ariaLabel: t('custom') });
   const own = el('form', { className: 'custom', onsubmit: async (e) => { e.preventDefault(); if (await call('addCustom', url.value)) closeModal(); else err.textContent = t('customBad'); } }, url, el('button', { className: 'btn', textContent: t('add') }));
-  $('box').replaceChildren(el('h1', { textContent: t('addT') }), el('p', { textContent: t('addP') }), el('div', { className: 'grid2' }, ...Object.entries(S.services).map(([k, s]) => el('button', { className: 'svc', onclick: () => { closeModal(); if (s.app) call(k); else call('add', k); } }, dot(k), el('div', {}, el('b', { textContent: s.name }), el('span', { textContent: t(s.hint) }))))),
+  $('box').replaceChildren(el('h1', { textContent: t('addT') }), el('p', { textContent: t('addP') }), el('div', { className: 'grid2' }, ...Object.entries(S.services).map(([k, s]) => el('button', { className: 'svc', onclick: () => { closeModal(); if (s.app) call(k); else call('add', k); } }, dot(k), el('div', {}, el('b', { textContent: s.name }), el('span', { textContent: t(s.hint, s.name) }))))),
     el('h3', { textContent: t('custom') }), el('p', { textContent: t('customP') }), own, err,
     el('div', { className: 'end' }, el('button', { className: 'btn', textContent: t('close'), onclick: closeModal })));
   show('add');

@@ -211,6 +211,12 @@ function chromePath() {
   return [process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean).map((d) => path.join(d, tail)).find((f) => fs.existsSync(f));
 }
 const browserApp = () => (process.platform === 'win32' ? chromePath() : ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find((f) => fs.existsSync(f)));
+// Komunikatory bez wersji przeglądarkowej: uruchamiamy ich własny program albo otwieramy stronę pobierania.
+function startApp(name, win32, linux, page) {
+  const list = process.platform === 'win32' ? (process.env.LOCALAPPDATA ? win32.map((x) => path.join(process.env.LOCALAPPDATA, x)) : []) : linux;
+  const exe = list.find((f) => fs.existsSync(f));
+  if (exe) launch(exe, []); else { notice(T('noSignal', name)); openOutside(page); }
+}
 function inChrome(k) { const { url } = SERVICES[k]; const c = browserApp(); if (c) launch(c, ['--app=' + url]); else openOutside(url); }
 function launch(exe, args) {
   const p = spawn(exe, args, { detached: true, stdio: 'ignore' });
@@ -277,10 +283,8 @@ const handlers = {
   chrome: (id) => { const a = acc(id); if (!a) return; const url = svc(a).url; const c = browserApp(); if (c) launch(c, ['--app=' + url]); else openOutside(url); },
   gmessages: () => inChrome('gmessages'),
   gchat: () => inChrome('gchat'),
-  signal: () => {
-    const exe = process.platform !== 'win32' ? '/usr/bin/signal-desktop' : process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs', 'signal-desktop', 'Signal.exe');
-    if (exe && fs.existsSync(exe)) launch(exe, []); else { notice(T('noSignal')); openOutside('https://signal.org/download/'); }
-  },
+  signal: () => startApp('Signal', ['Programs\\signal-desktop\\Signal.exe'], ['/usr/bin/signal-desktop'], 'https://signal.org/download/'),
+  viber: () => startApp('Viber', ['Viber\\Viber.exe'], ['/usr/bin/viber', '/opt/viber/Viber'], 'https://www.viber.com/download/'),
   setting: (k, v) => {
     if (['dnd', 'tray', 'priv', 'quiet', 'autostart'].includes(k)) { cfg[k] = !!v; if (k === 'autostart') { if (cfg.autostart) cfg.tray = true; syncAutostart(); } } else if ((k === 'from' || k === 'to') && L.toMin(v) !== null) cfg[k] = v;
     else if (k === 'theme' && ['system', 'light', 'dark'].includes(v)) { cfg.theme = v; nativeTheme.themeSource = v; }

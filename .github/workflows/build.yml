@@ -58,7 +58,7 @@ jobs:
       - name: Prawdziwe strony (bez logowania)
         continue-on-error: true
         timeout-minutes: 6
-        env: { ONLY: 'threema,element,snapchat,linkedin,x,slack,teams' }
+        env: { ONLY: 'threema,element,vk,ok,snapchat,linkedin,x,slack,teams' }
         run: xvfb-run -a npx electron --no-sandbox test/live.js
       - if: always()
         uses: actions/upload-artifact@v4
