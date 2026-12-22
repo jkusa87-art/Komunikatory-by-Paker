@@ -66,9 +66,10 @@ function rail(id, icon, label, title, act) { const b = $(id); b.innerHTML = svg(
 function renderRail() {
   $('nav').replaceChildren(...S.accounts.map((a) => {
     const i = S.panes.indexOf(a.id);
-    const b = el('button', { className: `rail ${i >= 0 ? 'open' : ''} ${i === S.active ? 'on' : ''} ${a.status}`, title: a.name + (a.status === 'asleep' ? ` (${t('asleep')})` : ''), onclick: () => call('show', a.id) }, dot(a), el('span', { className: 'nm', textContent: a.name }));
+    const b = el('button', { className: `rail ${i >= 0 ? 'open' : ''} ${i === S.active ? 'on' : ''} ${a.status}`, title: a.name + (a.status === 'asleep' ? ` (${t('asleep')})` : ''), onclick: () => call('show', a.id), onkeydown: (e) => { if (e.key === 'Delete') call('remove', a.id); } }, dot(a), el('span', { className: 'nm', textContent: a.name }));
     if (a.unread) b.append(el('span', { className: 'badge', textContent: a.unread > 99 ? '99+' : a.unread }));
-    return b;
+    const del = `${t('remove')}: ${a.name}`;
+    return el('div', { className: 'item', oncontextmenu: (e) => { e.preventDefault(); call('menu', a.id); } }, b, el('button', { className: 'del', title: del, ariaLabel: del, html: svg('close'), onclick: () => call('remove', a.id) }));
   }));
   rail('add', 'plus', t('add'), t('addT')); rail('dnd', S.dnd ? 'belloff' : 'bell', t('dnd'), t('dndT'), S.dnd); rail('lock', 'lock', t('lock'), t('lock')); rail('settings', 'gear', t('settings'), t('settingsT'));
   const lines = { 1: '', 2: 'M12 4v16', 3: 'M9 4v16M15 4v16', 4: 'M12 4v16M3 12h18' };
