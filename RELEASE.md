@@ -2,7 +2,7 @@
 
 **Wersja testowa – zapraszamy do testów!** Logowania nie sprawdziliśmy jeszcze na prawdziwych kontach we wszystkich komunikatorach. Napisz, co działa, a co nie: pakersoft@gmail.com (podaj nazwę komunikatora i system, bez haseł i kodów QR).
 
-Nowość w 0.4.4: przycisk „Prześlij uwagi” na dolnym pasku.
+Nowość w 0.4.5: Linki i dolny pasek prowadzą na pakersoft.com.
 
 Nowości w 0.4.3:
 - okno Windows „Zaloguj się przy użyciu klucza dostępu” nie wyskakuje już samo; pojawi się tylko, gdy sam wybierzesz logowanie kluczem
