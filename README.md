@@ -4,6 +4,8 @@ Wszystkie rozmowy w jednym oknie: WhatsApp, Messenger, Telegram, Discord, Gadu-G
 
 [English](README.en.md) · [Pobierz](https://github.com/jkusa87-art/Komunikatory-by-Paker/releases/latest) · [pakersoft.com](https://pakersoft.com/?app=messengers)
 
+> **Wersja testowa – zapraszamy do testów!** Logowania nie sprawdziliśmy jeszcze na prawdziwych kontach we wszystkich komunikatorach. Napisz, co działa, a co nie: pakersoft@gmail.com (podaj nazwę komunikatora i system, bez haseł i kodów QR).
+
 ## Co potrafi
 
 - od 1 do 4 rozmów obok siebie, z zapamiętanym układem
