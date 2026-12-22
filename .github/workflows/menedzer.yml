@@ -19,10 +19,14 @@ jobs:
           Invoke-WebRequest "$r/Komunikatory-by-Paker/releases/download/v0.3.0/Komunikatory-Windows.exe" -OutFile k.exe
           Start-Process .\k.exe '/S' -Wait; Write-Host "przed: $((Get-ItemProperty $key).DisplayVersion)"
           Invoke-WebRequest "$r/Paker-Menedzer/releases/latest/download/Paker-Menedzer-Windows.exe" -OutFile m.exe
-          Start-Process .\m.exe; $v = ''
+          Start-Process .\m.exe '/S' -Wait
+          $mk = Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -like '*Menedzer*' } | Select-Object -First 1
+          $me = ($mk.DisplayIcon -split ',')[0].Trim('"'); Write-Host "menedzer: $me $($mk.DisplayVersion)"
+          Get-Process | Where-Object Path -eq $me | Stop-Process -Force
+          Start-Process $me; $v = ''
           for ($i = 1; $i -le 40; $i++) { Start-Sleep 10; $v = (Get-ItemProperty $key -ErrorAction SilentlyContinue).DisplayVersion; if ($i -in 3, 9) { Shot "menedzer-$i" }; if ($v -eq '0.3.1') { break } }
           Start-Sleep 5; Shot 'koniec'
-          $names = [System.Windows.Automation.AutomationElement]::RootElement.FindAll('Descendants', (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, (Get-Process | Where-Object { $_.ProcessName -like '*enedzer*' -or $_.ProcessName -eq 'm' } | Select-Object -First 1).Id))) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -match 'essengers|omunikatory' }
+          $names = [System.Windows.Automation.AutomationElement]::RootElement.FindAll('Descendants', (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, (Get-Process | Where-Object { $_.Path -eq $me } | Select-Object -First 1).Id))) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -match 'essengers|omunikatory' }
           Write-Host "w Menedżerze: $($names -join ' | ')"; Write-Host "po: $v; wydawca: $((Get-ItemProperty $key).Publisher)"
           if ($v -ne '0.3.1') { throw 'Menedżer nie zaktualizował programu' }
       - if: always()
