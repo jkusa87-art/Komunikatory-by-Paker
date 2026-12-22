@@ -39,6 +39,7 @@ jobs:
       - name: Prawdziwe strony (bez logowania)
         continue-on-error: true
         timeout-minutes: 12
+        env: { ONLY: 'whatsapp,messenger,gg,telegram,discord,instagram' }
         run: npm run live
       - if: always()
         uses: actions/upload-artifact@v4
@@ -54,6 +55,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: xvfb-run -a npx electron --no-sandbox test/e2e.js
+      - name: Prawdziwe strony (bez logowania)
+        continue-on-error: true
+        timeout-minutes: 6
+        env: { ONLY: 'threema,element,snapchat,linkedin,x,slack,teams' }
+        run: xvfb-run -a npx electron --no-sandbox test/live.js
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: dowody-linux, path: live }
       - run: npx electron-builder --linux AppImage --publish never
       - name: Start AppImage
         run: |
