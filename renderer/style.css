@@ -1,5 +1,5 @@
-:root{color-scheme:light dark;--bg:#0f1420;--panel:#171e2e;--panel2:#1d263a;--line:#2a3550;--text:#e8ecf5;--mut:#9aa6c1;--acc:#3ddc97;--acc2:#2bb7ff;--bad:#ff6b6b}
-@media (prefers-color-scheme:light){:root{--bg:#f3f5fa;--panel:#fff;--panel2:#e9eef7;--line:#cdd6e6;--text:#16203a;--mut:#53607c;--acc:#0b8a57;--acc2:#0b78c9}.btn.pri{color:#fff!important}.err{color:#b3261e!important}#notice{background:#fff3d6!important;color:#5c3c00!important}}
+:root{color-scheme:light dark;--bg:#0f1420;--panel:#171e2e;--panel2:#1d263a;--line:#2a3550;--text:#e8ecf5;--mut:#9aa6c1;--acc:#fb8b24;--acc2:#ffb066;--bad:#ff6b6b}
+@media (prefers-color-scheme:light){:root{--bg:#f3f5fa;--panel:#fff;--panel2:#e9eef7;--line:#cdd6e6;--text:#16203a;--mut:#53607c;--acc:#c2410c;--acc2:#ea7317}.btn.pri{color:#fff!important}.err{color:#b3261e!important}#notice{background:#fff3d6!important;color:#5c3c00!important}}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{display:flex;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
 button,input,select{font:inherit;color:inherit}
@@ -39,7 +39,7 @@ main{flex:1;display:grid;min-width:0;min-height:0;position:relative}
 .split{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;cursor:col-resize;z-index:2;touch-action:none}
 .split:hover,.split.drag{background:var(--acc2)}
 .btn{cursor:pointer;border:1px solid var(--line);background:var(--panel2);padding:8px 16px;border-radius:8px}
-.btn:hover{border-color:var(--acc2)}.btn.pri{background:var(--acc);color:#06210f;border-color:var(--acc);font-weight:600}
+.btn:hover{border-color:var(--acc2)}.btn.pri{background:var(--acc);color:#1b1206;border-color:var(--acc);font-weight:600}
 .modal{position:fixed;inset:0;background:rgba(6,9,16,.72);display:grid;place-items:center;z-index:10}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;width:min(560px,calc(100vw - 40px));max-height:calc(100vh - 40px);overflow:auto}
 .box h1{margin:0 0 4px;font-size:20px}.box h3{margin:22px 0 6px;font-size:15px}.box p{margin:0 0 12px;color:var(--mut)}
@@ -58,3 +58,6 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
 .box h3:first-of-type{margin-top:16px}.custom{display:flex;gap:8px;margin-top:6px}.custom input{flex:1}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid2 .svc{margin:0}
 .ib[disabled]{opacity:.3;cursor:default}.hero{width:120px;height:120px;object-fit:contain}.modal .box{scrollbar-gutter:stable}
 @media (max-width:640px){.grid2{grid-template-columns:1fr}}
+
+/* wspólne okno ustawień otwiera ikona na pasku z lewej, więc górny pasek ikon jest zbędny */
+#paker-bar{display:none!important}html.paker-bar body{padding-top:0!important}#paker-set{color:var(--text)}#paker-set .ps-box{background:var(--panel)!important}

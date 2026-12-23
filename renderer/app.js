@@ -4,7 +4,7 @@ const t = (k, n) => I18N.tr(lang, k, n);
 const $ = (id) => document.getElementById(id);
 const I = {
   plus: 'M12 5v14M5 12h14', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', belloff: 'M6 16V11a6 6 0 0 1 9-5M18 11v5l2 2H8M10 21h4M4 4l16 16', lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
-  gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M6 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0', reload: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6', minus: 'M5 12h14', up: 'M12 19V5M6 11l6-6 6 6', close: 'M6 6l12 12M18 6L6 18', out: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+  gear: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z', reload: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6', minus: 'M5 12h14', up: 'M12 19V5M6 11l6-6 6 6', close: 'M6 6l12 12M18 6L6 18', out: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
 };
 const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k]}"/></svg>`;
 function el(tag, props = {}, ...kids) {
@@ -23,7 +23,7 @@ function ib(icon, title, fn) { return el('button', { className: 'ib', title, ari
 function sendRects() {
   if (!S) return;
   const list = [...document.querySelectorAll('.body')].map((b) => { const r = b.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
-  call('rects', list, !!modal || !!drag);
+  call('rects', list, !!modal || !!drag || !!$('paker-set'));
 }
 function template() {
   const m = $('main'); const n = S.count; const a = drag ?? S.split;
@@ -96,41 +96,50 @@ function openAdd() {
     el('div', { className: 'end' }, el('button', { className: 'btn', textContent: t('close'), onclick: closeModal })));
   show('add');
 }
+/* Wspólne okno ustawień Paker: „Ustawienia” (tryb i język) oraz „Ustawienia programu” (konta, blokada, powiadomienia). */
+let setHost = null;
+window.PakerProgramSettings = { mount(host) { setHost = host; host.classList.add('own'); drawSettings(); return () => { setHost = null; }; } };
 function openSettings(msg) {
+  if (modal) closeModal();
+  if (!$('paker-set')) $('paker-settings').click();
+  if (!setHost || setHost.style.display === 'none') { document.querySelectorAll('#paker-set .ps-t')[1].click(); }
+  drawSettings(msg);
+}
+function drawSettings(msg) {
+  if (!setHost) return;
   const id = (x) => 'f-' + x;
   const check = (k) => el('div', { className: 'line' }, el('label', { htmlFor: id(k), textContent: t(k) }), el('input', { type: 'checkbox', id: id(k), checked: S[k], onchange: async (e) => { await call('setting', k, e.target.checked); if (k === 'autostart') { S = await call('state'); $('f-tray').checked = S.tray; } } }));
   const pick = (k, label, opts) => { const s = el('select', { id: id(k), onchange: (e) => { if (k === 'lockIdle' && !S.hasPin && e.target.value !== '0') { e.target.value = '0'; err.textContent = t('needPin'); return; } call('setting', k, Number(e.target.value)); } }, ...opts.map((o) => el('option', { value: o, textContent: o ? t('min', o) : t('never') }))); s.value = String(S[k]); return el('div', { className: 'line' }, el('label', { htmlFor: id(k), textContent: label }), s); };
   const err = el('div', { className: 'err', role: 'status', textContent: msg || '' });
   const pin = (ph) => el('input', { type: 'password', inputMode: 'numeric', maxLength: 8, placeholder: ph, ariaLabel: ph, autocomplete: 'off' });
   const old = pin(t('pinOld')); const nw = pin(t('pinNew'));
-  const setPin = async (v) => { const r = await call('setPin', v, old.value); if (r !== 'ok') { err.textContent = t(r === 'old' ? 'pinOldBad' : 'pinBad'); return; } S = await call('state'); openSettings(t(v ? 'pinOk' : 'pinGone')); };
-  const themeLine = () => { const s = el('select', { id: 'f-theme', onchange: (e) => call('setting', 'theme', e.target.value) }, ...[['system', 'auto'], ['light', 'light'], ['dark', 'dark']].map(([v, k]) => el('option', { value: v, textContent: t(k) }))); s.value = S.theme; return el('div', { className: 'line' }, el('label', { htmlFor: 'f-theme', textContent: t('theme') }), s); };
+  const setPin = async (v) => { const r = await call('setPin', v, old.value); if (r !== 'ok') { err.textContent = t(r === 'old' ? 'pinOldBad' : 'pinBad'); return; } S = await call('state'); drawSettings(t(v ? 'pinOk' : 'pinGone')); };
   const quietLine = () => { const tm = (k) => el('input', { type: 'time', value: S[k], ariaLabel: t(k), onchange: (e) => call('setting', k, e.target.value) }); const l = check('quiet'); l.lastChild.before(el('span', { textContent: t('from') }), tm('from'), el('span', { textContent: t('to') }), tm('to')); return l; };
-  const langLine = () => { const s = el('select', { id: 'f-lang', onchange: async (e) => { await call('setting', 'lang', e.target.value); update(await call('state')); openSettings(); } }, el('option', { value: 'auto', textContent: t('auto') }), ...I18N.CODES.map((c, i) => el('option', { value: c, textContent: I18N.NAMES[i] }))); s.value = S.langSet; return el('div', { className: 'line' }, el('label', { htmlFor: 'f-lang', textContent: t('language') + (lang === 'en' ? '' : ' / Language') }), s); };
-  $('box').replaceChildren(...[el('h1', { textContent: t('settingsT') }),
-    el('h3', { textContent: t('accounts') }),
-    ...(S.accounts.length ? S.accounts.map((a) => el('div', { className: 'line' }, dot(a), el('input', { className: 'nm', value: a.name, maxLength: 40, ariaLabel: t('name'), onchange: (e) => call('rename', a.id, e.target.value) }), Object.assign(ib('up', t('up'), async () => { await call('up', a.id); S = await call('state'); openSettings(); }), { disabled: S.accounts[0].id === a.id }), el('button', { className: 'btn', textContent: t('remove'), onclick: async () => { await call('remove', a.id); S = await call('state'); openSettings(); } }))) : [el('p', { textContent: t('none') })]),
-    el('h3', { textContent: t('settings') }), langLine(), themeLine(), S.windows ? check('autostart') : null, check('tray'), check('priv'), quietLine(), pick('sleep', t('sleep'), [0, 15, 30, 60]), el('p', { textContent: t('sleepP') }),
+  setHost.replaceChildren(...[el('h3', { textContent: t('accounts') }),
+    ...(S.accounts.length ? S.accounts.map((a) => el('div', { className: 'line' }, dot(a), el('input', { className: 'nm', value: a.name, maxLength: 40, ariaLabel: t('name'), onchange: (e) => call('rename', a.id, e.target.value) }), Object.assign(ib('up', t('up'), async () => { await call('up', a.id); S = await call('state'); drawSettings(); }), { disabled: S.accounts[0].id === a.id }), el('button', { className: 'btn', textContent: t('remove'), onclick: async () => { await call('remove', a.id); S = await call('state'); drawSettings(); } }))) : [el('p', { textContent: t('none') })]),
+    el('h3', { textContent: t('settings') }), S.windows ? check('autostart') : null, check('tray'), check('priv'), quietLine(), pick('sleep', t('sleep'), [0, 15, 30, 60]), el('p', { textContent: t('sleepP') }),
     el('h3', { textContent: t('pin') }), el('p', { textContent: t('pinP') }),
     el('div', { className: 'pinrow' }, S.hasPin ? old : null, nw, el('button', { className: 'btn', textContent: t('pinSet'), onclick: () => (nw.value ? setPin(nw.value) : (err.textContent = t('pinBad'))) }), S.hasPin ? el('button', { className: 'btn', textContent: t('pinOff'), onclick: () => setPin('') }) : null),
     err, pick('lockIdle', t('idle'), [0, 1, 5, 15, 30]),
-    el('p', { textContent: t('keys') }), el('h3', { textContent: t('about') }), el('p', { textContent: `${t('app')} ${S.version} · pakersoft.com. ${t('aboutP')}` }), el('button', { className: 'btn', textContent: t('site'), onclick: () => call('site') }),
-    el('div', { className: 'end' }, el('button', { className: 'btn pri', textContent: t('close'), onclick: closeModal }))].filter(Boolean));
-  show('settings');
+    el('p', { textContent: t('keys') }), el('h3', { textContent: t('about') }), el('p', { textContent: `${t('app')} ${S.version} · pakersoft.com. ${t('aboutP')}` }), el('button', { className: 'btn', textContent: t('site'), onclick: () => call('site') })].filter(Boolean));
 }
 function renderLock() {
   const L = $('lockscreen'); const was = !L.classList.contains('hidden');
   L.classList.toggle('hidden', !S.locked); if (!S.locked) { L.replaceChildren(); return; } if (was) return;
-  if (modal) closeModal();
+  if (modal) closeModal(); $('paker-set')?.remove(); setHost = null;
   const inp = el('input', { type: 'password', inputMode: 'numeric', maxLength: 8, ariaLabel: 'PIN', autocomplete: 'off' }); const err = el('div', { className: 'err', role: 'alert' });
   const form = el('form', { onsubmit: async (e) => { e.preventDefault(); const ok = await call('unlock', inp.value); inp.value = ''; if (ok) return; const s = await call('state'); const w = Math.ceil((s.until - Date.now()) / 1000); err.textContent = w > 0 ? t('wait', w) : t('wrong'); inp.focus(); } }, inp, el('button', { className: 'btn pri', textContent: t('unlock') }));
   L.replaceChildren(el('div', {}, el('img', { src: '../build/icon.png', alt: '' }), el('h1', { textContent: t('locked') }), form, err, el('button', { className: 'link', textContent: t('forgot'), onclick: () => call('forgotPin') })));
   inp.focus();
 }
-function update(s) { S = s; lang = s.lang; document.documentElement.lang = lang; renderRail(); renderPanes(); renderBadge(); renderLock(); sendRects(); }
+function update(s) { S = s; lang = s.lang; document.documentElement.lang = lang; $('theme').value = S.theme; $('lang').value = S.langSet; renderRail(); renderPanes(); renderBadge(); renderLock(); sendRects(); }
 
 $('add').onclick = () => openAdd();
-$('settings').onclick = () => openSettings();
+$('settings').onclick = () => { if (!$('paker-set')) $('paker-settings').click(); };
+$('lang').append(el('option', { value: 'auto' }), ...I18N.CODES.map((c) => el('option', { value: c })));
+$('lang').onchange = async (e) => { await call('setting', 'lang', e.target.value); update(await call('state')); };
+$('theme').onchange = (e) => call('setting', 'theme', e.target.value);
+new MutationObserver(sendRects).observe(document.body, { childList: true }); // okno ustawień chowa strony komunikatorów
 $('dnd').onclick = () => call('setting', 'dnd', !S.dnd);
 $('lock').onclick = () => (S.hasPin ? call('lock') : openSettings(t('needPin')));
 $('modal').onmousedown = (e) => { if (e.target === $('modal')) closeModal(); };

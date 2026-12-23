@@ -2,7 +2,7 @@
 
 **Wersja testowa – zapraszamy do testów!** Logowania nie sprawdziliśmy jeszcze na prawdziwych kontach we wszystkich komunikatorach. Napisz, co działa, a co nie: pakersoft@gmail.com (podaj nazwę komunikatora i system, bez haseł i kodów QR).
 
-Nowość w 0.4.5: Linki i dolny pasek prowadzą na pakersoft.com.
+Nowość w 0.4.6: Standardowe okno ustawień Paker: „Ustawienia” (tryb i 14 języków z flagami) oraz „Ustawienia programu” (konta, powiadomienia, PIN). Pomarańczowe akcenty jak w pozostałych programach.
 
 Nowości w 0.4.3:
 - okno Windows „Zaloguj się przy użyciu klucza dostępu” nie wyskakuje już samo; pojawi się tylko, gdy sam wybierzesz logowanie kluczem
