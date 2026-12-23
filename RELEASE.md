@@ -1,5 +1,5 @@
-## 0.4.8
+## 0.4.9
 
-Ikona i animacja w jasnej wersji: lepiej je widać w małym rozmiarze i na pasku zadań.
+Pasek na dole ma pełny napis „Zobacz na PakerSoft.com” w języku programu, a w wąskim oknie „PakerSoft.com”. Widać go także na telefonie trzymanym bokiem.
 
-Lighter icon and animation, easier to see at small sizes and on the taskbar.
+The bar at the bottom now says “See on PakerSoft.com” in the program’s language, or “PakerSoft.com” in a narrow window. It also stays visible on a phone held sideways.
