@@ -23,7 +23,7 @@ app.whenReady().then(async () => {
     ok('ikony się wczytują', (await js('[...document.querySelectorAll(".svc img.dot")].filter((i)=>i.complete&&i.naturalWidth).length')) === 19);
     await js('document.querySelector(".svc").click()'); await wait(1200);
     await js('api.call("count",3)'); await js('api.call("add","messenger")'); await wait(500); await js('api.call("add","telegram")'); await wait(1500);
-    let s = await st(); ok('3 konta w 3 panelach', s.panes.filter(Boolean).length === 3, JSON.stringify(s.panes));
+    let s = await st(); for (let i = 0; i < 40 && !s.accounts.every((a) => a.status === 'ready'); i++) { await wait(150); s = await st(); } ok('3 konta w 3 panelach', s.panes.filter(Boolean).length === 3, JSON.stringify(s.panes));
     ok('liczniki', s.accounts.map((a) => a.unread).join() === '3,12,0', JSON.stringify(s.accounts)); ok('gotowe', s.accounts.every((a) => a.status === 'ready'), JSON.stringify(s.accounts)); shot('3-trzy');
     const [wa, fb, gm] = s.accounts.map((a) => a.id); const wc = (id) => M.live.get(id).view.webContents; const vis = (id) => M.live.get(id).view.getVisible();
     const b = M.live.get(fb).view.getBounds(); const dom = await js('(()=>{const r=document.querySelectorAll(".body")[1].getBoundingClientRect();return [r.x,r.y,r.width].map(Math.round)})()'); ok('okno trafia w panel', Math.abs(b.x - dom[0]) < 2 && Math.abs(b.y - dom[1]) < 2 && Math.abs(b.width - dom[2]) < 2, JSON.stringify([b, dom]));
