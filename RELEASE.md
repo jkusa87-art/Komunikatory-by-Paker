@@ -1,5 +1,13 @@
-## 0.4.9
+## 0.5.0
 
-Pasek na dole ma pełny napis „Zobacz na PakerSoft.com” w języku programu, a w wąskim oknie „PakerSoft.com”. Widać go także na telefonie trzymanym bokiem.
+Nowa nazwa: Bezpieczne Komunikatory by Paker. Konta i zalogowania zostają.
 
-The bar at the bottom now says “See on PakerSoft.com” in the program’s language, or “PakerSoft.com” in a narrow window. It also stays visible on a phone held sideways.
+- ochrona przed oszustwami w rozmowach: dopłaty do paczek, prośby o BLIK i kody, „mamo, to mój nowy numer”, fałszywe inwestycje, wygrane, praca za polubienia, fałszywy kupujący
+- pytanie przed otwarciem linku z listy CERT Polska i HaGeZi albo udającego znaną firmę
+- pytanie przed zapisaniem pliku, który może uruchomić program
+- ostrzeżenie także w powiadomieniu
+- zatrzymanie wysłania kodu BLIK z prośbą o telefon do tej osoby
+
+Rozmowy ocenia tylko Twój komputer. Ochronę można wyłączyć w Opcjach. Nie wykryje każdego oszustwa.
+
+New name: Safe Messengers by Paker. Accounts and sign-ins stay. Scam protection in chats, links, files and notifications: parcel surcharges, requests for payment codes, “my new number”, fake investments, prizes and buyers. Chats are checked only on your computer. You can turn it off in Options. It won’t catch every scam.

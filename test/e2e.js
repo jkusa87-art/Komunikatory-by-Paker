@@ -2,9 +2,9 @@
 // Prawdziwy program na podstawionych stronach (bez internetu i bez prawdziwych kont).
 const { app, shell, dialog, Menu } = require('electron'); const fs = require('fs'); const os = require('os'); const path = require('path'); const { execFileSync } = require('child_process');
 app.setPath('userData', fs.mkdtempSync(path.join(os.tmpdir(), 'kom-')));
-app.commandLine.appendSwitch('lang', process.env.L10N || 'pl');
+process.env.STRAZ_TEST = '1'; app.commandLine.appendSwitch('lang', process.env.L10N || 'pl');
 const outside = []; shell.openExternal = async (u) => { outside.push(u); };
-let answer = 0; let asked = 0; dialog.showMessageBox = async () => { asked++; return { response: answer }; };
+let answer = 0; let asked = 0; dialog.showMessageBox = async () => { asked++; return { response: answer }; }; dialog.showMessageBoxSync = () => { asked++; return answer; };
 let menu = null; const build = Menu.buildFromTemplate; Menu.buildFromTemplate = (x) => { menu = x; const m = build.call(Menu, x); m.popup = () => {}; return m; };
 let offline = false;
 const page = (h, n) => `<!doctype html><title>(${n}) ${h}</title><body style="margin:0;font:18px sans-serif;background:#eef3f8;padding:30px"><h2>Strona testowa: ${h}</h2><p>Tu w prawdziwym programie są rozmowy.</p><a id=o href="https://example.com/x">link</a> <a id=g href="https://accounts.google.com/x">google</a> <a id=w target=_blank href="https://example.org/y">nowe okno</a></body>`;
@@ -70,6 +70,20 @@ app.whenReady().then(async () => {
     let bad = []; for (const c of ['en','de','fr','es','it','pt','nl','cs','sk','uk','ru','tr','zh','pl']) { await js(`api.call("setting","lang","${c}")`); await wait(120); await js('openSettings()'); await wait(60); const o = await js('(()=>{const b=document.querySelector("#paker-set .ps-box");const r=[...document.querySelectorAll(".rail .nm")].filter(x=>x.scrollHeight>x.clientHeight+1||x.scrollWidth>x.clientWidth+1).map(x=>x.textContent);return {w:b.scrollWidth>b.clientWidth+1,r,h:document.querySelector("#paker-set .ps-t").textContent}})()'); if (o.w || o.r.length) bad.push(c + JSON.stringify(o)); if (['de','ru','zh'].includes(c)) shot('8-' + c); await js('document.querySelector("#paker-set .ps-x").click()'); }
     ok('14 języków mieści się w oknie', !bad.length, bad.join(' '));
     ok('brak błędów w konsoli', !errs.length, errs.join('\n'));
+    // ochrona przed oszustwami
+    await js('api.call("count",1)'); await js(`api.call("show","${wa}")`); await wait(400); const W = wc(wa), iso = (c) => W.executeJavaScriptInIsolatedWorld(1207, [{ code: c }]), bar = () => W.executeJavaScript('(document.querySelector("[data-paker-bar]")||{getAttribute(){return ""}}).getAttribute("data-paker-bar")'), barText = () => iso('(()=>{const b=document.querySelector("[data-paker-bar]");return b&&b.testRoot?b.testRoot.textContent:""})()');
+    const msg = async (t, cls = 'message-in') => { await W.executeJavaScript(`(()=>{const d=document.createElement('div');d.className=${JSON.stringify(cls)};d.style.cssText='background:#fff;margin:8px 0;padding:10px;border-radius:8px;width:420px';d.textContent=${JSON.stringify(t)};document.body.append(d)})()`); await wait(700); return bar(); }, okBar = async () => { await iso('document.querySelector("[data-paker-bar]").testRoot.querySelector("button:last-child").click()'); await wait(100); };
+    ok('zwykła wiadomość bez ostrzeżenia', (await msg('Cześć, będę o 17. Paczka przyszła, dzięki!')) === ''); ok('własna wiadomość bez ostrzeżenia', (await msg('Podaj blika proszę', 'message-out')) === '');
+    ok('dopłata do paczki', (await msg('InPost: Twoja paczka została wstrzymana, dopłać 1,99 zł: https://inpost-doplata.top/a1')) === '!parcel' && /Dopłata do paczki/.test(await barText()), await barText()); shot('10-paczka'); await okBar(); ok('Rozumiem chowa pasek', (await bar()) === '');
+    ok('prośba o BLIK', (await msg('Hej, potrzebuję kod BLIK, oddam jutro')) === '!blik', await bar()); shot('11-blik'); await okBar(); ok('nowy numer „dziecka”', (await msg('Mamo, telefon mi się zepsuł, to mój nowy numer, napisz na WhatsApp')) === '!family', await bar()); await okBar();
+    W.reload(); await wait(1500); ok('po „Rozumiem” ta sama wiadomość nie ostrzega drugi raz', (await msg('Hej, potrzebuję kod BLIK, oddam jutro')) === '', await bar());
+    ok('strona nie widzi filtra', await W.executeJavaScript('typeof PakerScam==="undefined"'));
+    const go = async (u) => { await W.executeJavaScript(`(()=>{const a=document.createElement('a');a.href=${JSON.stringify(u)};a.target='_blank';document.body.append(a);a.click()})()`, true); await wait(400); }; let n0 = outside.length, a0 = asked; answer = 1; await go('https://inpost.pl-dostawa.xyz/x'); ok('link oszustów: pytanie i nic się nie otwiera', asked === a0 + 1 && outside.length === n0, outside.slice(n0).join());
+    await go('https://l.facebook.com/l.php?u=' + encodeURIComponent('https://a11egro.pl/k')); ok('link ukryty w przekierowaniu', asked === a0 + 2 && outside.length === n0); await go('https://l.facebook.com/l.php?u=' + encodeURIComponent('https://inpost.pl/sledzenie')); ok('prawdziwy kurier bez pytania', asked === a0 + 2 && outside[n0] === 'https://inpost.pl/sledzenie', outside[n0]);
+    answer = 0; await go('https://inpost.pl-dostawa.xyz/x'); ok('można otworzyć mimo to', outside.length === n0 + 2);
+    ok('powiadomienie z ostrzeżeniem', (await W.executeJavaScript("(()=>{const n=new Notification('Mama',{body:'Podaj blika proszę'});const t=n.title;n.close();return t})()")) === '⚠ Możliwe oszustwo · Mama');
+    answer = 1; a0 = asked; await W.executeJavaScript("(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['x']));a.download='faktura.pdf.exe';document.body.append(a);a.click()})()", true); await wait(700); ok('program udający fakturę: pytanie', asked === a0 + 1);
+    await js('api.call("setting","guard",false)'); await wait(1500); ok('ochronę można wyłączyć', (await msg('Podaj blika teraz proszę')) === ''); await js('api.call("setting","guard",true)'); await wait(1200); await js('openSettings()'); await wait(300); ok('przełącznik w ustawieniach', await js('document.querySelector("#f-guard").checked')); shot('12-ustawienia');
   } catch (e) { console.error(e); fails++; }
   console.log('Błędów:', fails); app.exit(fails ? 1 : 0);
 });

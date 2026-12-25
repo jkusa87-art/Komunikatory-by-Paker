@@ -7,7 +7,7 @@ function Check($n, $ok) { if (-not $ok) { throw "BLAD: $n" }; Write-Host "OK $n"
 $dir = "$env:ProgramFiles\Komunikatory by Paker"; $exe = "$dir\Komunikatory by Paker.exe"; $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerKomunikatory'; $data = "$env:APPDATA\Komunikatory by Paker"
 $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
 $p = Start-Process $Setup '/LANG=1045' -PassThru; Start-Sleep 12; Shot 'instalator'; Stop-Process $p -Force; Start-Sleep 2
-Start-Process $Setup '/S' -Wait; Check 'pliki' (Test-Path $exe); Check 'rejestr' ((Get-ItemProperty $key).DisplayVersion -eq $v); Check 'menu Start' (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Komunikatory by Paker.lnk")
+Start-Process $Setup '/S' -Wait; Check 'pliki' (Test-Path $exe); Check 'rejestr' ((Get-ItemProperty $key).DisplayVersion -eq $v); Check 'menu Start' (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Safe Messengers by Paker.lnk")
 & npx electron test/skrot.js | Out-Host; Check 'skrot i powiadomienia' ($LASTEXITCODE -eq 0)
 Start-Process $exe; Start-Sleep 20; Shot 'program'
 $w = Get-Process 'Komunikatory by Paker' | Where-Object MainWindowTitle; Check "okno: $($w.MainWindowTitle)" ($null -ne $w)

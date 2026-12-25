@@ -1,16 +1,19 @@
 'use strict';
 // Powiadomienia: opcjonalnie bez treści, a kliknięcie otwiera właściwy komunikator.
 // Strona nie dostaje żadnego dostępu do programu.
-const { contextBridge, ipcRenderer } = require('electron');
-const info = () => ipcRenderer.sendSync('notif-info');
+const { contextBridge, ipcRenderer, webFrame } = require('electron');
+// Ochrona przed oszustwami działa w odizolowanym świecie: strona jej nie widzi i nie dostaje dostępu do programu.
+const guard = ipcRenderer.sendSync('straz');
+if (guard) webFrame.executeJavaScriptInIsolatedWorld(1207, [{ code: guard }]).catch(() => {});
+const info = (text) => ipcRenderer.sendSync('notif-info', text);
 const clicked = () => ipcRenderer.send('notif-click');
 contextBridge.executeInMainWorld({
   func: (getInfo, onClick) => {
     const Native = window.Notification;
     if (!Native) return;
     const clean = (title, options) => {
-      const i = getInfo();
-      return i.hide ? [i.name, { body: i.text, tag: options && options.tag, silent: options && options.silent }] : [title, options];
+      const i = getInfo(String((options && options.body) || ''));
+      return i.hide ? [i.name, { body: i.text, tag: options && options.tag, silent: options && options.silent }] : [i.scam + title, options];
     };
     window.Notification = new Proxy(Native, {
       construct(target, [title, options], self) {

@@ -1,5 +1,5 @@
 <!-- PAKER:START -->
-<p align="center"><a href="https://pakersoft.com/?app=messengers"><img src=".github/readme/baner-pl.png" width="100%" alt="Komunikatory by Paker – wszystkie rozmowy w jednym oknie (wersja testowa)"></a></p>
+<p align="center"><a href="https://pakersoft.com/?app=messengers"><img src=".github/readme/baner-pl.png" width="100%" alt="Bezpieczne Komunikatory by Paker – wszystkie rozmowy w jednym oknie (wersja testowa)"></a></p>
 
 <p align="center"><b>🇵🇱 Polski</b> &nbsp;|&nbsp; <a href="README.en.md">🇬🇧 English</a></p>
 
@@ -11,11 +11,11 @@
   <a href="https://pakersoft.com/?app=messengers"><img src="https://img.shields.io/badge/strona-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
 
-# Komunikatory by Paker
+# Bezpieczne Komunikatory by Paker
 
 **Wszystkie rozmowy w jednym oknie (wersja testowa).**
 
-Wersja testowa – zapraszamy do testów! WhatsApp, Messenger, Telegram, Discord, Gadu-Gadu, Instagram, Slack i Teams obok siebie. Kilka kont, liczniki, godziny ciszy i blokada PIN-em. Od 1 do 4 rozmów naraz, bez konta Paker i bez naszego serwera. Signal, Viber i Wiadomości Google otwierają się osobno.
+Wersja testowa – zapraszamy do testów! WhatsApp, Messenger, Telegram, Discord, Gadu-Gadu, Instagram, Slack i Teams obok siebie. Kilka kont, liczniki, godziny ciszy i blokada PIN-em. Od 1 do 4 rozmów naraz, bez konta Paker i bez naszego serwera. Signal, Viber i Wiadomości Google otwierają się osobno. Ostrzega przed oszustwami: dopłaty do paczek, prośby o BLIK i kody, fałszywe inwestycje i linki.
 
 ## 📥 Pobierz
 

@@ -90,5 +90,5 @@ jobs:
           [[ "$GITHUB_REF_NAME" == "wydaj-$tag" ]]
           if gh release view "$tag" >/dev/null 2>&1; then echo 'Wydanie już istnieje'; exit 1; fi
           (cd dist && sha256sum Komunikatory-Windows.exe Komunikatory-Linux.AppImage > SHA256SUMS.txt)
-          gh release create "$tag" --target "$GITHUB_SHA" --draft --title "Komunikatory by Paker $tag" --notes-file RELEASE.md dist/Komunikatory-Windows.exe dist/Komunikatory-Linux.AppImage dist/SHA256SUMS.txt
+          gh release create "$tag" --target "$GITHUB_SHA" --draft --title "Bezpieczne Komunikatory by Paker $tag" --notes-file RELEASE.md dist/Komunikatory-Windows.exe dist/Komunikatory-Linux.AppImage dist/SHA256SUMS.txt
           gh release edit "$tag" --draft=false --latest

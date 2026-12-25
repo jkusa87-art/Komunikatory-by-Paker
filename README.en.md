@@ -1,5 +1,5 @@
 <!-- PAKER:START -->
-<p align="center"><a href="https://pakersoft.com/?app=messengers"><img src=".github/readme/baner-en.png" width="100%" alt="Messengers by Paker – all your chats in one window (test version)"></a></p>
+<p align="center"><a href="https://pakersoft.com/?app=messengers"><img src=".github/readme/baner-en.png" width="100%" alt="Safe Messengers by Paker – all your chats in one window (test version)"></a></p>
 
 <p align="center"><a href="README.md">🇵🇱 Polski</a> &nbsp;|&nbsp; <b>🇬🇧 English</b></p>
 
@@ -11,7 +11,7 @@
   <a href="https://pakersoft.com/?app=messengers"><img src="https://img.shields.io/badge/website-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
 
-# Messengers by Paker
+# Safe Messengers by Paker
 
 **All your chats in one window (test version).**
 

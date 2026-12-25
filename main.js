@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, WebContentsView, ipcMain, shell, dialog, session, nativeImage, Menu, Tray, powerMonitor, nativeTheme } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain, shell, dialog, session, nativeImage, Menu, Tray, powerMonitor, nativeTheme, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -7,6 +7,7 @@ const { spawn } = require('child_process');
 const SERVICES = require('./src/services');
 const L = require('./src/logic');
 const I18N = require('./src/i18n');
+const STRAZ = require('./src/ochrona/straz');
 
 const AUMID = 'pl.paker.komunikatory';
 if (app.isPackaged) app.setAppUserModelId(AUMID);
@@ -22,7 +23,7 @@ const OWN_UA = app.userAgentFallback;
 app.userAgentFallback = app.userAgentFallback.replace(/ (Electron|komunikatory-by-paker|KomunikatorybyPaker|Komunikatory by Paker)\/\S+/gi, '');
 
 const file = path.join(app.getPath('userData'), 'ustawienia.json');
-const DEFAULTS = { accounts: [], count: 1, panes: [null], active: 0, split: 0.5, dnd: false, tray: false, sleep: 0, lockIdle: 0, pin: null, fails: 0, until: 0, bounds: null, lang: 'auto', theme: 'system', priv: false, quiet: false, from: '22:00', to: '07:00', autostart: false };
+const DEFAULTS = { accounts: [], count: 1, panes: [null], active: 0, split: 0.5, dnd: false, tray: false, sleep: 0, lockIdle: 0, pin: null, fails: 0, until: 0, bounds: null, lang: 'auto', theme: 'system', priv: false, quiet: false, from: '22:00', to: '07:00', autostart: false, guard: true };
 let cfg = { ...DEFAULTS };
 try { cfg = { ...DEFAULTS, ...JSON.parse(fs.readFileSync(file, 'utf8')) }; } catch { /* pierwszy start */ }
 cfg.accounts = cfg.accounts.filter((a) => a && ((SERVICES[a.service] && !SERVICES[a.service].app) || (a.service === 'custom' && L.customSite(a.url))));
@@ -32,6 +33,7 @@ function save() {
   try { fs.writeFileSync(tmp, JSON.stringify(cfg, null, 2)); fs.renameSync(tmp, file); } catch (e) { console.error('zapis ustawień', e.message); }
 }
 
+const straz = STRAZ(app.getPath('userData'), async (u) => { const r = await net.fetch(u, { signal: AbortSignal.timeout(60000), credentials: 'omit', cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
 const lang = () => (I18N.CODES.includes(cfg.lang) ? cfg.lang : I18N.pick(app.getLocale()));
 const T = (key, n) => I18N.tr(lang(), key, n);
 const svcName = (s) => (s.nameKey ? T(s.nameKey) : s.name);
@@ -53,7 +55,7 @@ function publicState() {
     accounts: locked ? [] : cfg.accounts.map((a) => { const r = live.get(a.id); return { id: a.id, service: a.service, color: svc(a).color, letter: svc(a).letter, name: a.name, zoom: a.zoom || 1, unread: r ? r.unread : 0, status: r ? r.status : 'asleep' }; }),
     services: Object.fromEntries(Object.entries(SERVICES).map(([k, s]) => [k, { name: svcName(s), hint: s.hint || 'qr', color: s.color, letter: s.letter, icon: `ikony/${k}.svg`, app: !!s.app }])),
     count: cfg.count, panes: locked ? [] : cfg.panes, active: cfg.active, split: cfg.split,
-    theme: cfg.theme, priv: cfg.priv, quiet: cfg.quiet, from: cfg.from, to: cfg.to, autostart: cfg.autostart, windows: process.platform === 'win32', dnd: cfg.dnd, tray: cfg.tray, sleep: cfg.sleep, lockIdle: cfg.lockIdle,
+    theme: cfg.theme, priv: cfg.priv, quiet: cfg.quiet, from: cfg.from, to: cfg.to, autostart: cfg.autostart, guard: cfg.guard, windows: process.platform === 'win32', dnd: cfg.dnd, tray: cfg.tray, sleep: cfg.sleep, lockIdle: cfg.lockIdle,
   };
 }
 let pushTimer;
@@ -63,6 +65,16 @@ function push() {
 }
 const notice = (text) => { if (win && !win.isDestroyed()) win.webContents.send('notice', text); };
 function openOutside(url) { if (L.safeExternal(url)) shell.openExternal(url).catch(() => {}); }
+// Link z rozmowy: adres oszustów otwieramy dopiero po ostrzeżeniu.
+async function openLink(raw) {
+  if (!L.safeExternal(raw)) return;
+  const url = straz.unwrap(raw);
+  if (cfg.guard && straz.danger(url)) {
+    const { response } = await dialog.showMessageBox(win, { type: 'warning', buttons: [T('gOpen'), T('cancel')], defaultId: 1, cancelId: 1, title: straz.say(lang(), 'notice'), message: new URL(url).hostname.slice(-80), detail: straz.say(lang(), 'link') });
+    if (response !== 0) return;
+  }
+  openOutside(url);
+}
 
 function layout() {
   const now = Date.now();
@@ -106,6 +118,11 @@ function prepareSession(a) {
     }
     cb(false);
   });
+  // Program przebrany za dokument albo zwykły plik .exe z rozmowy: pytamy przed zapisem.
+  ses.on('will-download', (e, item) => {
+    if (!cfg.guard || !straz.file(item.getFilename())) return;
+    if (dialog.showMessageBoxSync(win, { type: 'warning', buttons: [T('gSave'), T('cancel')], defaultId: 1, cancelId: 1, title: straz.say(lang(), 'notice'), message: item.getFilename().slice(-120), detail: T('gFile') }) !== 0) e.preventDefault();
+  });
   try { const have = ses.availableSpellCheckerLanguages; const mine = have.find((x) => x === lang() || x.startsWith(lang() + '-')); ses.setSpellCheckerLanguages([...new Set([mine, 'en-US'].filter((x) => have.includes(x)))]); } catch { /* niedostępne */ }
 }
 
@@ -118,7 +135,7 @@ function guard(wc, a) {
     if (service.anyLogin && !L.isGoogleLogin(url) && url.startsWith('https://')) return;
     e.preventDefault();
     if (L.isGoogleLogin(url)) notice(T('noGoogle'));
-    else openOutside(url);
+    else openLink(url);
   };
   wc.on('will-navigate', nav);
   wc.on('will-redirect', nav);
@@ -127,7 +144,7 @@ function guard(wc, a) {
     if (service.popups && L.isInternal(service, url)) {
       return { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, width: 1000, height: 700, icon: iconPath, webPreferences: { partition: partition(a.id), sandbox: true, contextIsolation: true, nodeIntegration: false } } };
     }
-    if (L.isInternal(service, url)) wc.loadURL(url); else openOutside(url);
+    if (L.isInternal(service, url)) wc.loadURL(url); else openLink(url);
     return { action: 'deny' };
   });
   wc.on('did-create-window', (w) => { w.removeMenu(); guard(w.webContents, a); });
@@ -135,7 +152,7 @@ function guard(wc, a) {
     const items = [];
     for (const s of p.dictionarySuggestions.slice(0, 5)) items.push({ label: s, click: () => wc.replaceMisspelling(s) });
     if (items.length) items.push({ type: 'separator' });
-    if (p.linkURL && L.safeExternal(p.linkURL)) items.push({ label: T('openLink'), click: () => openOutside(p.linkURL) });
+    if (p.linkURL && L.safeExternal(p.linkURL)) items.push({ label: T('openLink'), click: () => openLink(p.linkURL) });
     if (p.mediaType === 'image') items.push({ label: T('copyImg'), click: () => wc.copyImageAt(p.x, p.y) });
     if (p.isEditable) items.push({ label: T('cut'), role: 'cut', enabled: p.editFlags.canCut });
     if (p.selectionText || p.isEditable) items.push({ label: T('copy'), role: 'copy', enabled: p.editFlags.canCopy });
@@ -190,7 +207,8 @@ function keys(e, i) {
   }
 }
 const ownerOf = (wc) => { for (const [id, r] of live) if (r.view.webContents === wc) return acc(id); return null; };
-ipcMain.on('notif-info', (e) => { const a = ownerOf(e.sender); e.returnValue = a ? { hide: cfg.priv, name: a.name, text: T('newMsg') } : { hide: true, name: '', text: '' }; });
+ipcMain.on('straz', (e) => { const a = ownerOf(e.sender); e.returnValue = a && cfg.guard && e.senderFrame === e.sender.mainFrame ? straz.code(e.senderFrame.url, lang(), process.env.STRAZ_TEST) : ''; });
+ipcMain.on('notif-info', (e, body) => { const a = ownerOf(e.sender); const scam = a && cfg.guard && straz.note(String(body || '').slice(0, 1500)) ? '⚠ ' + straz.say(lang(), 'notice') + ' · ' : ''; e.returnValue = a ? { hide: cfg.priv, name: scam + a.name, scam, text: T('newMsg') } : { hide: true, scam: '', name: '', text: '' }; });
 ipcMain.on('notif-click', (e) => { const a = ownerOf(e.sender); if (!a) return; reveal(); if (!locked) handlers.show(a.id); });
 function syncAutostart() {
   if (process.platform === 'win32' && app.isPackaged) app.setLoginItemSettings({ openAtLogin: cfg.autostart, args: ['--hidden'] });
@@ -292,7 +310,7 @@ const handlers = {
   signal: () => startApp('Signal', ['Programs\\signal-desktop\\Signal.exe'], ['/usr/bin/signal-desktop'], 'https://signal.org/download/'),
   viber: () => startApp('Viber', ['Viber\\Viber.exe'], ['/usr/bin/viber', '/opt/viber/Viber'], 'https://www.viber.com/download/'),
   setting: (k, v) => {
-    if (['dnd', 'tray', 'priv', 'quiet', 'autostart'].includes(k)) { cfg[k] = !!v; if (k === 'autostart') { if (cfg.autostart) cfg.tray = true; syncAutostart(); } } else if ((k === 'from' || k === 'to') && L.toMin(v) !== null) cfg[k] = v;
+    if (['dnd', 'tray', 'priv', 'quiet', 'autostart', 'guard'].includes(k)) { cfg[k] = !!v; if (k === 'guard') for (const r of live.values()) if (!r.view.webContents.isDestroyed()) r.view.webContents.reload(); if (k === 'autostart') { if (cfg.autostart) cfg.tray = true; syncAutostart(); } } else if ((k === 'from' || k === 'to') && L.toMin(v) !== null) cfg[k] = v;
     else if (k === 'theme' && ['system', 'light', 'dark'].includes(v)) { cfg.theme = v; nativeTheme.themeSource = v; }
     else if ((k === 'sleep' && [0, 15, 30, 60].includes(v)) || (k === 'lockIdle' && [0, 1, 5, 15, 30].includes(v))) cfg[k] = v;
     else if (k === 'lang' && (v === 'auto' || I18N.CODES.includes(v))) { cfg.lang = v; if (tray) { tray.destroy(); tray = null; } } else return;
@@ -363,7 +381,8 @@ app.on('window-all-closed', () => app.quit());
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   nativeTheme.themeSource = cfg.theme;
-  createWindow(); syncTray();
+  straz.load(); createWindow(); syncTray();
+  if (!process.env.STRAZ_TEST) { const lists = () => cfg.guard && straz.refresh().catch(() => {}); setTimeout(lists, 4000); setInterval(lists, 3600e3); }
   powerMonitor.on('lock-screen', lock);
   setInterval(() => {
     refreshQuiet();
