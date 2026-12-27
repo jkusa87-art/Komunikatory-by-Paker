@@ -1,0 +1,65 @@
+{
+  "name": "Komunikatory-by-Paker Store review — no publication",
+  "on": {
+    "push": {
+      "branches": [
+        "store-preflight-20261227"
+      ],
+      "paths": [
+        ".github/workflows/store-preflight-20261227.yml"
+      ]
+    }
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "concurrency": {
+    "group": "store-preflight-Komunikatory-by-Paker",
+    "cancel-in-progress": false
+  },
+  "jobs": {
+    "review": {
+      "if": "github.repository == 'jkusa87-art/Komunikatory-by-Paker' && github.ref == 'refs/heads/store-preflight-20261227'",
+      "runs-on": "windows-latest",
+      "timeout-minutes": 30,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": 22
+          }
+        },
+        {
+          "name": "Exact locked dependencies and both audits",
+          "shell": "pwsh",
+          "run": "$ErrorActionPreference='Stop'\nnpm ci\nif($LASTEXITCODE){throw 'npm ci failed'}\nnpm audit --omit=dev --audit-level=low --json > audit-prod.json\n$p=$LASTEXITCODE\nnpm audit --audit-level=low --json > audit-all.json\n$a=$LASTEXITCODE\nif($p -or $a){throw 'Audit failed'}"
+        },
+        {
+          "name": "Existing logic and isolated synthetic-page Electron tests",
+          "shell": "pwsh",
+          "run": "$ErrorActionPreference='Stop'\nnpm test\nif($LASTEXITCODE){throw 'Logic tests failed'}\nnpm run e2e\nif($LASTEXITCODE){throw 'Electron regression failed'}"
+        },
+        {
+          "name": "Build Windows review layout only",
+          "shell": "pwsh",
+          "run": "$ErrorActionPreference='Stop'\nnpm run pack:win\nif($LASTEXITCODE){throw 'Pack failed'}\nif(!(Test-Path 'dist/win-unpacked/Komunikatory by Paker.exe')){throw 'Missing exe'}\nGet-FileHash 'dist/win-unpacked/Komunikatory by Paker.exe' -Algorithm SHA256|ConvertTo-Json|Set-Content review-exe.json\nGet-ChildItem dist/win-unpacked -File -Recurse|ForEach-Object{$_.FullName.Substring((Resolve-Path dist/win-unpacked).Path.Length+1)}|Set-Content review-files.txt"
+        },
+        {
+          "uses": "actions/upload-artifact@v4",
+          "if": "always()",
+          "with": {
+            "name": "messengers-review-evidence",
+            "path": "audit-*.json\nreview-*.json\nreview-files.txt\npackage-lock.json",
+            "retention-days": 7
+          }
+        }
+      ]
+    }
+  }
+}
