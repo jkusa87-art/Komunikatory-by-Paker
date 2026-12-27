@@ -36,9 +36,9 @@
           }
         },
         {
-          "name": "Exact locked dependencies and both audits",
+          "name": "Resolve reviewed build-only fixes and require both clean audits",
           "shell": "pwsh",
-          "run": "$ErrorActionPreference='Stop'\nnpm ci\nif($LASTEXITCODE){throw 'npm ci failed'}\nnpm audit --omit=dev --audit-level=low --json > audit-prod.json\n$p=$LASTEXITCODE\nnpm audit --audit-level=low --json > audit-all.json\n$a=$LASTEXITCODE\nif($p -or $a){throw 'Audit failed'}"
+          "run": "$ErrorActionPreference='Stop'\nif((node -p \"require('./package.json').version\") -ne '0.5.1'){throw 'Source version mismatch'}\nif((node -p \"require('./package-lock.json').packages['node_modules/electron'].version\") -ne '45.8.2'){throw 'Original runtime mismatch'}\n$evidence=Join-Path $env:RUNNER_TEMP 'messengers-review'\nNew-Item -ItemType Directory -Force $evidence | Out-Null\nCopy-Item package-lock.json (Join-Path $evidence 'original-lock.json')\n# Use scoped, previously tested build-tool versions; leave minimatch 3/5 and semver 5/6 consumers intact.\nnode -e \"const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));p.devDependencies={...p.devDependencies,electron:'45.8.2','@electron/packager':'20.3.1','electron-builder':'26.18.0'};p.overrides={...p.overrides,tar:'8.1.12','semver@>=7.0.0 <=7.8.5':'7.8.6','@electron/universal':'3.0.6','minimatch@^10.2.5':'11.0.28'};fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')\"\nif($LASTEXITCODE){throw 'Review pins failed'}\nRemove-Item package-lock.json\nnpm install --ignore-scripts --no-audit --no-fund\nif($LASTEXITCODE){throw 'Review lock resolution failed'}\nnpm ls @electron/universal minimatch semver tar --all\nif($LASTEXITCODE){throw 'Invalid dependency graph'}\nnpm ci --no-audit --no-fund\nif($LASTEXITCODE){throw 'Dependency installation failed'}\nCopy-Item package.json,package-lock.json $evidence\nnpm audit --omit=dev --audit-level=low --json | Set-Content -Encoding UTF8 (Join-Path $evidence 'audit-prod.json')\n$p=$LASTEXITCODE\nnpm audit --audit-level=low --json | Set-Content -Encoding UTF8 (Join-Path $evidence 'audit-all.json')\n$a=$LASTEXITCODE\n$report=Get-Content (Join-Path $evidence 'audit-all.json') -Raw|ConvertFrom-Json\n$report.metadata.vulnerabilities|ConvertTo-Json -Compress|Write-Host\nif($report.vulnerabilities){$report.vulnerabilities.PSObject.Properties|ForEach-Object{Write-Host (\"Advisory: \"+$_.Name+\" severity=\"+$_.Value.severity+\" range=\"+$_.Value.range)}}\nif($p -or $a){throw 'Audit failed'}\nif((node -p \"require('electron/package.json').version\") -ne '45.8.2'){throw 'Electron runtime mismatch'}"
         },
         {
           "name": "Existing logic and isolated synthetic-page Electron tests",
@@ -55,7 +55,7 @@
           "if": "always()",
           "with": {
             "name": "messengers-review-evidence",
-            "path": "audit-*.json\nreview-*.json\nreview-files.txt\npackage-lock.json",
+            "path": "${{ runner.temp }}/messengers-review/\nreview-*.json\nreview-files.txt",
             "retention-days": 7
           }
         }
