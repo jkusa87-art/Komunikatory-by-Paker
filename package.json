@@ -1,7 +1,7 @@
 {
   "name": "komunikatory-by-paker",
   "productName": "Komunikatory by Paker",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "Safe Messengers by Paker",
   "main": "main.js",
   "author": {

@@ -3,12 +3,15 @@
 const fs = require('fs'); const path = require('path');
 const G = require('./adresy'); const S = require('./oszustwa');
 // Listy ostrzeżeń: CERT Polska i HaGeZi. Pobieramy całe listy, więc nikt nie wie, jakie adresy sprawdzasz.
-const LISTS = [['cert', 'https://hole.cert.pl/domains/v2/domains.txt', 100, 1], ['t0', 'https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.mini-onlydomains.txt', 1000, 12], ['t1', 'https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/fake-onlydomains.txt', 1000, 12]];
+// HaGeZi: 31.12.2026 konto autora zniknęło z GitHuba, bierzemy z jego kopii na GitLabie, a w razie kłopotów z następnych adresów.
+const FROM = ['https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/wildcard/', 'https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/wildcard/', 'https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/'];
+const mirrors = (u) => (u.startsWith(FROM[0]) ? FROM.map((x) => x + u.slice(FROM[0].length)) : [u]);
+const LISTS = [['cert', 'https://hole.cert.pl/domains/v2/domains.txt', 100, 1], ['t0', FROM[0] + 'tif.mini-onlydomains.txt', 1000, 12], ['t1', FROM[0] + 'fake-onlydomains.txt', 1000, 12]];
 const RISKY = /\.(exe|msi|msix|appx|bat|cmd|com|scr|pif|ps1|vbs|vbe|js|jse|wsf|hta|lnk|reg|jar|apk|iso|img|vhdx?|dll|cpl|one|xll|docm|xlsm|pptm)$/i;
 const GOOD = [...new Set(G.BRANDS.flatMap((b) => b.ok).filter((d) => d.includes('.')).concat('gov.pl', 'google.com', 'youtube.com', 'youtu.be', 'pakersoft.com', 'wikipedia.org', 'zoom.us', 'linkedin.com', 'github.com', 'apple.com', 'amazon.com', 'amazon.pl'))];
 const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8').trim();
 const CODE = read('oszustwa.js') + '\n;' + read('rozmowy.js').replace(/;$/, '');
-const FEED = /(^|\.)(facebook|instagram|x|twitter)\.com$/;
+const FEED = /(^|\.)(facebook|instagram|x|twitter|linkedin)\.com$/;
 
 // Komunikatory podmieniają linki na własne przekierowania; sprawdzamy i otwieramy adres docelowy.
 function unwrap(url) {
@@ -29,7 +32,7 @@ module.exports = function (dir, fetchText) {
     fs.mkdirSync(path.join(dir, 'ochrona'), { recursive: true }); let got = 0;
     for (const [n, u, min, hours] of LISTS) {
       try { if (Date.now() - fs.statSync(file(n)).mtimeMs < hours * 3600e3) continue; } catch { /* brak pliku */ }
-      try { const s = await fetchText(u); if (s.split('\n').length < min) throw new Error('za krótka'); fs.writeFileSync(file(n), s); got++; } catch (e) { console.warn('lista', n, e.message); }
+      for (const a of mirrors(u)) try { const s = await fetchText(a); if (s.split('\n').length < min) throw new Error('za krótka'); fs.writeFileSync(file(n), s); got++; break; } catch (e) { console.warn('lista', n, e.message); }
     }
     if (got || !bad.size) load();
   }
