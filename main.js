@@ -349,7 +349,7 @@ function syncTray() {
 }
 function createWindow() {
   win = new BrowserWindow({
-    width: 1360, height: 820, ...(cfg.bounds || {}), minWidth: 860, minHeight: 560, show: !(cfg.tray && process.argv.includes('--hidden')), backgroundColor: nativeTheme.shouldUseDarkColors ? '#0f1420' : '#f3f5fa', title: T('app'), icon: iconPath, autoHideMenuBar: true,
+    width: 1360, height: 820, ...(cfg.bounds || {}), minWidth: 860, minHeight: 560, show: !(cfg.tray && process.argv.includes('--hidden')), backgroundColor: nativeTheme.shouldUseDarkColors ? '#0b101b' : '#f6f7fa', title: T('app'), icon: iconPath, autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   win.removeMenu();

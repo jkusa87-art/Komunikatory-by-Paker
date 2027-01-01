@@ -1,6 +1,5 @@
-## 0.5.4
+## 0.5.5
 
-- Posty sponsorowane na Facebooku, Instagramie, X i LinkedIn znikają całkowicie, bez paska. Zwykłe wpisy wyglądające na oszustwo nadal są zakrywane ostrzeżeniem.
-- Listy niebezpiecznych stron znów się aktualizują: dotychczasowe źródło (HaGeZi na GitHubie) zniknęło 31 grudnia, więc program korzysta z kopii autora na GitLabie i ma adres zapasowy.
+Program ma teraz te same kolory co strona PakerSoft.com, Menedżer Paker i Launcher: wspólne tło, karty i pomarańczowe wyróżnienie, w jasnym i ciemnym wyglądzie. Napisy są czytelniejsze.
 
-Sponsored posts on Facebook, Instagram, X and LinkedIn now disappear completely, and the lists of dangerous sites update again from a new source.
+The program now uses the same colours as PakerSoft.com, Paker Manager and the Launcher: a shared background, cards and orange accent, in both the light and dark look. Text is easier to read.
