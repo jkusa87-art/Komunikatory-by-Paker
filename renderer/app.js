@@ -102,7 +102,7 @@ window.PakerProgramSettings = { mount(host) { setHost = host; host.classList.add
 function openSettings(msg) {
   if (modal) closeModal();
   if (!$('paker-set')) $('paker-settings').click();
-  if (!setHost || setHost.style.display === 'none') { document.querySelectorAll('#paker-set .ps-t')[1].click(); }
+  if (!setHost || setHost.style.display === 'none') { document.querySelector('#paker-set .ps-more').click(); }
   drawSettings(msg);
 }
 function drawSettings(msg) {
